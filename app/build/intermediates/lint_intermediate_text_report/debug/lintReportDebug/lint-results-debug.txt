@@ -208,7 +208,7 @@ espressoCore = "3.6.1"
    where the version qualifier is less than or equal to the minSdkVersion,
    where the contents should be merged into the best folder.
 
-/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/properties/PropertyDialogs.kt:287: Information: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/properties/PropertyDialogs.kt:288: Information: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
         mutableStateOf(initialRoom?.buildingId ?: defaultBuildingId ?: buildings.firstOrNull()?.id ?: 0L)
         ~~~~~~~~~~~~~~
 

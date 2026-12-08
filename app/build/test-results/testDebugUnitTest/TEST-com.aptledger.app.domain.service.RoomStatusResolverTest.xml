@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.aptledger.app.domain.service.RoomStatusResolverTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-08T07:48:41" hostname="MikandeMacBook-Air.local" time="0.0">
+<testsuite name="com.aptledger.app.domain.service.RoomStatusResolverTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:06:08" hostname="MikandeMacBook-Air.local" time="0.0">
   <properties/>
   <testcase name="resolveRoom_expiringSoonAndPastEndDateWhileActive_withoutMaskingBadges" classname="com.aptledger.app.domain.service.RoomStatusResolverTest" time="0.0"/>
   <testcase name="resolveRoom_overdueAndDueSoonBoundaries" classname="com.aptledger.app.domain.service.RoomStatusResolverTest" time="0.0"/>

@@ -64,7 +64,7 @@ geminiDemos/
 │       │   ├── share/               # 微信文本与 1080px 长图账单生成/分享
 │       │   ├── di/                  # 手动依赖注入容器 (AppContainer)
 │       │   └── ui/                  # Jetpack Compose 界面（看板/房源/账单/收支/设置）
-│       ├── test/                    # JVM 单元测试（15 个套件，61 个用例）
+│       ├── test/                    # JVM 单元测试（16 个套件，74 个用例）
 │       └── androidTest/             # Android 端到端 UI 与真机导出/备份仪器测试
 ├── gradle/                          # Gradle Wrapper 与版本目录 (libs.versions.toml)
 ├── build.gradle.kts
@@ -83,7 +83,7 @@ geminiDemos/
 ### 常用命令
 
 ```bash
-# 运行全部 JVM 单元测试（61/61）
+# 运行全部 JVM 单元测试（74/74）
 ./gradlew testDebugUnitTest
 
 # 运行 Android Lint 静态检查（0 错误）
@@ -104,7 +104,7 @@ geminiDemos/
 
 完整验收记录见 [`docs/GATE_RESULT.md`](docs/GATE_RESULT.md)：
 
-- **单元测试**：15 个套件，61/61 全部通过（覆盖算费、账单、退房结算、看板、报表、备份恢复、安全边界探针）。
+- **单元测试**：16 个套件，74/74 全部通过（覆盖算费、账单、退房结算、看板、报表、备份恢复、安全边界探针及代码审查 BUG-01~11 回归测试）。
 - **静态检查**：`lintDebug` 0 错误；已安装应用确认无 `INTERNET` 权限。
 - **模拟器端到端测试**：Android 15 (API 35) 模拟器 4/4 通过，冷启动正常（无 Crash/ANR），重启数据持久保留。
 - **待真机人工体验项**：当前未在装有微信的真机上实测微信分享跳转与 WPS/Excel 打开导出的 `.xlsx` 文件；当前提供的是 Debug 签名包，如需上架或正式分发请自行配置本地 keystore 构建 Release 签名包。

@@ -310,8 +310,8 @@ class ApartmentRepository(
                 tenantName = lease.tenantName,
                 prevWaterHundredths = prevWater,
                 prevElectricityHundredths = prevElectricity,
-                waterUnitPriceCents = room.waterUnitPriceCents,
-                electricityUnitPriceCents = room.electricityUnitPriceCents,
+                waterUnitPriceCents = existing?.waterUnitPriceCents ?: room.waterUnitPriceCents,
+                electricityUnitPriceCents = existing?.electricityUnitPriceCents ?: room.electricityUnitPriceCents,
                 existingReadingId = existing?.id,
                 currWaterHundredths = existing?.currWaterHundredths,
                 currElectricityHundredths = existing?.currElectricityHundredths,
@@ -653,8 +653,19 @@ class ApartmentRepository(
                 val (prevWater, prevElectricity) = meterBillingEngine.resolvePreviousReadings(lease, prior)
                 val existingReading = meterReadingDao.getByLeaseAndMonth(lease.id, monthStr)
 
+                // Preserve historical unit prices when editing an existing reading (BUG-10);
+                // new readings use the room's currently effective prices.
+                val effectiveRoomForTarget = if (existingReading != null) {
+                    room.copy(
+                        waterUnitPriceCents = existingReading.waterUnitPriceCents,
+                        electricityUnitPriceCents = existingReading.electricityUnitPriceCents
+                    )
+                } else {
+                    room
+                }
+
                 val computed = meterBillingEngine.computeMeterReading(
-                    room = room,
+                    room = effectiveRoomForTarget,
                     leaseId = lease.id,
                     billingMonth = billingMonth,
                     prevWaterHundredths = prevWater,
@@ -668,17 +679,28 @@ class ApartmentRepository(
                     is AppResult.Success -> computed.data
                 }
 
-                // Target month bill: keep existing boundary (do not overwrite PAID/PARTIAL bills with payment facts)
+                // Target month bill: protect locked (PARTIAL/PAID) bills from fee mismatch (BUG-09)
                 val existingBill = billDao.getByLeaseAndMonth(lease.id, monthStr)
-                val targetBillToUpdate = if (existingBill != null && meterBillingEngine.isRefreshableOnMeterOrRegenerate(existingBill)) {
-                    meterBillingEngine.refreshUnpaidBill(
-                        existingBill = existingBill,
-                        lease = lease,
-                        room = room,
-                        billingMonth = billingMonth,
-                        meterReading = targetReading,
-                        nowMillis = now
-                    )
+                val targetBillToUpdate = if (existingBill != null) {
+                    if (meterBillingEngine.isRefreshableOnMeterOrRegenerate(existingBill)) {
+                        meterBillingEngine.refreshUnpaidBill(
+                            existingBill = existingBill,
+                            lease = lease,
+                            room = room,
+                            billingMonth = billingMonth,
+                            meterReading = targetReading,
+                            nowMillis = now
+                        )
+                    } else {
+                        val targetFeesConflict = targetReading.waterFeeCents != existingBill.waterCents ||
+                            targetReading.electricityFeeCents != existingBill.electricityCents
+                        if (targetFeesConflict) {
+                            return@withTransaction AppResult.Error(
+                                "当前月份（$monthStr）账单已收款或已锁定，修改抄表会导致该月水电费变动，已取消保存"
+                            )
+                        }
+                        null
+                    }
                 } else {
                     null
                 }

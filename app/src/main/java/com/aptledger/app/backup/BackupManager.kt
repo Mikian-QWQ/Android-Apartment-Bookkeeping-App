@@ -396,6 +396,7 @@ class BackupManager(
         val billsById = HashMap<Long, BillEntity>(payload.bills.size)
         val billKeys = HashSet<Pair<Long, String>>(payload.bills.size)
         val rawBillEntities = ArrayList<BillEntity>(payload.bills.size)
+        var legacyCrossBuildingBillCount = 0
         for (bill in payload.bills.sortedBy { it.id }) {
             if (bill.id <= 0L || billsById.containsKey(bill.id)) {
                 return AppResult.Error("账单主键无效或重复（id=${bill.id}）")
@@ -412,10 +413,10 @@ class BackupManager(
                     "账单（id=${bill.id}）的房间（roomId=${bill.roomId}）与所属租约的房间（roomId=${lease.roomId}）不一致"
                 )
             }
+            // BUG-11 compatibility: preserve historical bill buildingId snapshots created before
+            // room cross-building moves were blocked, as long as buildingId references a valid building.
             if (bill.buildingId != room.buildingId) {
-                return AppResult.Error(
-                    "账单（id=${bill.id}）的楼栋（buildingId=${bill.buildingId}）与所属房间的楼栋（buildingId=${room.buildingId}）不一致"
-                )
+                legacyCrossBuildingBillCount++
             }
             if (DateUtils.parseYearMonthOrNull(bill.billingMonth) == null) {
                 return AppResult.Error("账单（id=${bill.id}）月份格式无效：${bill.billingMonth}")
@@ -526,6 +527,7 @@ class BackupManager(
         // 7. ExpenseRecords
         val expenseIds = HashSet<Long>(payload.expenseRecords.size)
         val expenseEntities = ArrayList<ExpenseRecordEntity>(payload.expenseRecords.size)
+        var legacyCrossBuildingExpenseCount = 0
         for (e in payload.expenseRecords.sortedBy { it.id }) {
             if (e.id <= 0L || !expenseIds.add(e.id)) {
                 return AppResult.Error("支出记录主键无效或重复（id=${e.id}）")
@@ -536,10 +538,9 @@ class BackupManager(
             if (e.roomId != null) {
                 val room = roomsById[e.roomId]
                     ?: return AppResult.Error("支出记录（id=${e.id}）引用了不存在的房间（roomId=${e.roomId}）")
+                // BUG-11 compatibility: preserve historical expense buildingId snapshot when room moved previously
                 if (e.buildingId != null && e.buildingId != room.buildingId) {
-                    return AppResult.Error(
-                        "支出记录（id=${e.id}）的楼栋（buildingId=${e.buildingId}）与关联房间的楼栋（buildingId=${room.buildingId}）不一致"
-                    )
+                    legacyCrossBuildingExpenseCount++
                 }
             }
             if (parseEnumOrNull<ExpenseCategory>(e.category) == null) {
@@ -565,7 +566,9 @@ class BackupManager(
             meterReadingCount = meterEntities.size,
             billCount = billEntities.size,
             paymentRecordCount = paymentEntities.size,
-            expenseRecordCount = expenseEntities.size
+            expenseRecordCount = expenseEntities.size,
+            legacyCrossBuildingBillCount = legacyCrossBuildingBillCount,
+            legacyCrossBuildingExpenseCount = legacyCrossBuildingExpenseCount
         )
 
         return AppResult.Success(

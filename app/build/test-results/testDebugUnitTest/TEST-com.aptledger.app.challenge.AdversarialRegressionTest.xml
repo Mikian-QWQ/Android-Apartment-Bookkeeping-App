@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.aptledger.app.challenge.AdversarialRegressionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T07:48:37" hostname="MikandeMacBook-Air.local" time="3.594">
+<testsuite name="com.aptledger.app.challenge.AdversarialRegressionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:06:05" hostname="MikandeMacBook-Air.local" time="3.075">
   <properties/>
-  <testcase name="maliciousStrings_parameterizedSafelyInRoom_csvNeutralizedWithNegativeNumbersPreserved_xlsxValidXml_andBillImageBounded" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="3.353"/>
-  <testcase name="backupTamperAndStructuralProbes_allFailClosedWithoutModifyingLiveDb" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.072"/>
-  <testcase name="partialPaymentBlocksSilentOverwrite_unpaidRefreshesPreservingAdjustmentAndNotes_andCheckoutPlusPostCheckoutReconcilesCashBasis" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.063"/>
-  <testcase name="multiMonthPaymentCycle3_billsMonths0To3_charges3xRentOnMonths0And3_andZeroRentOnMonths1And2" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.031"/>
-  <testcase name="holdoverActiveLease_pastEndDate_flagsExpiringSoonAndPendingRentWithoutMaskingOverdue_andBillsCleanly" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.027"/>
-  <testcase name="day31MonthlyRentDay_clampsAcrossLeapFebNonLeapFebAnd30DayMonth_andExactDueSoonOverdueBoundaries" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.048"/>
+  <testcase name="maliciousStrings_parameterizedSafelyInRoom_csvNeutralizedWithNegativeNumbersPreserved_xlsxValidXml_andBillImageBounded" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="2.957"/>
+  <testcase name="backupTamperAndStructuralProbes_allFailClosedWithoutModifyingLiveDb" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.041"/>
+  <testcase name="partialPaymentBlocksSilentOverwrite_unpaidRefreshesPreservingAdjustmentAndNotes_andCheckoutPlusPostCheckoutReconcilesCashBasis" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.032"/>
+  <testcase name="multiMonthPaymentCycle3_billsMonths0To3_charges3xRentOnMonths0And3_andZeroRentOnMonths1And2" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.013"/>
+  <testcase name="holdoverActiveLease_pastEndDate_flagsExpiringSoonAndPendingRentWithoutMaskingOverdue_andBillsCleanly" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.012"/>
+  <testcase name="day31MonthlyRentDay_clampsAcrossLeapFebNonLeapFebAnd30DayMonth_andExactDueSoonOverdueBoundaries" classname="com.aptledger.app.challenge.AdversarialRegressionTest" time="0.02"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -967,6 +967,180 @@ public final class BillDao_Impl implements BillDao {
   }
 
   @Override
+  public Object getUnpaidOrPartialUpToMonthByLeaseId(final long leaseId,
+      final String maxBillingMonth, final Continuation<? super List<BillEntity>> $completion) {
+    final String _sql = "SELECT * FROM bills WHERE leaseId = ? AND status != 'PAID' AND billingMonth <= ? ORDER BY billingMonth ASC, id ASC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, leaseId);
+    _argIndex = 2;
+    _statement.bindString(_argIndex, maxBillingMonth);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<BillEntity>>() {
+      @Override
+      @NonNull
+      public List<BillEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfLeaseId = CursorUtil.getColumnIndexOrThrow(_cursor, "leaseId");
+          final int _cursorIndexOfRoomId = CursorUtil.getColumnIndexOrThrow(_cursor, "roomId");
+          final int _cursorIndexOfBuildingId = CursorUtil.getColumnIndexOrThrow(_cursor, "buildingId");
+          final int _cursorIndexOfBillingMonth = CursorUtil.getColumnIndexOrThrow(_cursor, "billingMonth");
+          final int _cursorIndexOfDueDate = CursorUtil.getColumnIndexOrThrow(_cursor, "dueDate");
+          final int _cursorIndexOfRentCents = CursorUtil.getColumnIndexOrThrow(_cursor, "rentCents");
+          final int _cursorIndexOfWaterCents = CursorUtil.getColumnIndexOrThrow(_cursor, "waterCents");
+          final int _cursorIndexOfElectricityCents = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityCents");
+          final int _cursorIndexOfFixedMiscCents = CursorUtil.getColumnIndexOrThrow(_cursor, "fixedMiscCents");
+          final int _cursorIndexOfFixedMiscBreakdownJson = CursorUtil.getColumnIndexOrThrow(_cursor, "fixedMiscBreakdownJson");
+          final int _cursorIndexOfOtherAdjustmentCents = CursorUtil.getColumnIndexOrThrow(_cursor, "otherAdjustmentCents");
+          final int _cursorIndexOfTotalAmountCents = CursorUtil.getColumnIndexOrThrow(_cursor, "totalAmountCents");
+          final int _cursorIndexOfPaidAmountCents = CursorUtil.getColumnIndexOrThrow(_cursor, "paidAmountCents");
+          final int _cursorIndexOfStatus = CursorUtil.getColumnIndexOrThrow(_cursor, "status");
+          final int _cursorIndexOfNotes = CursorUtil.getColumnIndexOrThrow(_cursor, "notes");
+          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final List<BillEntity> _result = new ArrayList<BillEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final BillEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpLeaseId;
+            _tmpLeaseId = _cursor.getLong(_cursorIndexOfLeaseId);
+            final long _tmpRoomId;
+            _tmpRoomId = _cursor.getLong(_cursorIndexOfRoomId);
+            final long _tmpBuildingId;
+            _tmpBuildingId = _cursor.getLong(_cursorIndexOfBuildingId);
+            final String _tmpBillingMonth;
+            _tmpBillingMonth = _cursor.getString(_cursorIndexOfBillingMonth);
+            final String _tmpDueDate;
+            _tmpDueDate = _cursor.getString(_cursorIndexOfDueDate);
+            final long _tmpRentCents;
+            _tmpRentCents = _cursor.getLong(_cursorIndexOfRentCents);
+            final long _tmpWaterCents;
+            _tmpWaterCents = _cursor.getLong(_cursorIndexOfWaterCents);
+            final long _tmpElectricityCents;
+            _tmpElectricityCents = _cursor.getLong(_cursorIndexOfElectricityCents);
+            final long _tmpFixedMiscCents;
+            _tmpFixedMiscCents = _cursor.getLong(_cursorIndexOfFixedMiscCents);
+            final String _tmpFixedMiscBreakdownJson;
+            _tmpFixedMiscBreakdownJson = _cursor.getString(_cursorIndexOfFixedMiscBreakdownJson);
+            final long _tmpOtherAdjustmentCents;
+            _tmpOtherAdjustmentCents = _cursor.getLong(_cursorIndexOfOtherAdjustmentCents);
+            final long _tmpTotalAmountCents;
+            _tmpTotalAmountCents = _cursor.getLong(_cursorIndexOfTotalAmountCents);
+            final long _tmpPaidAmountCents;
+            _tmpPaidAmountCents = _cursor.getLong(_cursorIndexOfPaidAmountCents);
+            final BillStatus _tmpStatus;
+            final String _tmp;
+            _tmp = _cursor.getString(_cursorIndexOfStatus);
+            _tmpStatus = __converters.toBillStatus(_tmp);
+            final String _tmpNotes;
+            _tmpNotes = _cursor.getString(_cursorIndexOfNotes);
+            final long _tmpCreatedAt;
+            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _item = new BillEntity(_tmpId,_tmpLeaseId,_tmpRoomId,_tmpBuildingId,_tmpBillingMonth,_tmpDueDate,_tmpRentCents,_tmpWaterCents,_tmpElectricityCents,_tmpFixedMiscCents,_tmpFixedMiscBreakdownJson,_tmpOtherAdjustmentCents,_tmpTotalAmountCents,_tmpPaidAmountCents,_tmpStatus,_tmpNotes,_tmpCreatedAt,_tmpUpdatedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getAfterMonthByLeaseId(final long leaseId, final String billingMonth,
+      final Continuation<? super List<BillEntity>> $completion) {
+    final String _sql = "SELECT * FROM bills WHERE leaseId = ? AND billingMonth > ? ORDER BY billingMonth ASC, id ASC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, leaseId);
+    _argIndex = 2;
+    _statement.bindString(_argIndex, billingMonth);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<BillEntity>>() {
+      @Override
+      @NonNull
+      public List<BillEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfLeaseId = CursorUtil.getColumnIndexOrThrow(_cursor, "leaseId");
+          final int _cursorIndexOfRoomId = CursorUtil.getColumnIndexOrThrow(_cursor, "roomId");
+          final int _cursorIndexOfBuildingId = CursorUtil.getColumnIndexOrThrow(_cursor, "buildingId");
+          final int _cursorIndexOfBillingMonth = CursorUtil.getColumnIndexOrThrow(_cursor, "billingMonth");
+          final int _cursorIndexOfDueDate = CursorUtil.getColumnIndexOrThrow(_cursor, "dueDate");
+          final int _cursorIndexOfRentCents = CursorUtil.getColumnIndexOrThrow(_cursor, "rentCents");
+          final int _cursorIndexOfWaterCents = CursorUtil.getColumnIndexOrThrow(_cursor, "waterCents");
+          final int _cursorIndexOfElectricityCents = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityCents");
+          final int _cursorIndexOfFixedMiscCents = CursorUtil.getColumnIndexOrThrow(_cursor, "fixedMiscCents");
+          final int _cursorIndexOfFixedMiscBreakdownJson = CursorUtil.getColumnIndexOrThrow(_cursor, "fixedMiscBreakdownJson");
+          final int _cursorIndexOfOtherAdjustmentCents = CursorUtil.getColumnIndexOrThrow(_cursor, "otherAdjustmentCents");
+          final int _cursorIndexOfTotalAmountCents = CursorUtil.getColumnIndexOrThrow(_cursor, "totalAmountCents");
+          final int _cursorIndexOfPaidAmountCents = CursorUtil.getColumnIndexOrThrow(_cursor, "paidAmountCents");
+          final int _cursorIndexOfStatus = CursorUtil.getColumnIndexOrThrow(_cursor, "status");
+          final int _cursorIndexOfNotes = CursorUtil.getColumnIndexOrThrow(_cursor, "notes");
+          final int _cursorIndexOfCreatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "createdAt");
+          final int _cursorIndexOfUpdatedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "updatedAt");
+          final List<BillEntity> _result = new ArrayList<BillEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final BillEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpLeaseId;
+            _tmpLeaseId = _cursor.getLong(_cursorIndexOfLeaseId);
+            final long _tmpRoomId;
+            _tmpRoomId = _cursor.getLong(_cursorIndexOfRoomId);
+            final long _tmpBuildingId;
+            _tmpBuildingId = _cursor.getLong(_cursorIndexOfBuildingId);
+            final String _tmpBillingMonth;
+            _tmpBillingMonth = _cursor.getString(_cursorIndexOfBillingMonth);
+            final String _tmpDueDate;
+            _tmpDueDate = _cursor.getString(_cursorIndexOfDueDate);
+            final long _tmpRentCents;
+            _tmpRentCents = _cursor.getLong(_cursorIndexOfRentCents);
+            final long _tmpWaterCents;
+            _tmpWaterCents = _cursor.getLong(_cursorIndexOfWaterCents);
+            final long _tmpElectricityCents;
+            _tmpElectricityCents = _cursor.getLong(_cursorIndexOfElectricityCents);
+            final long _tmpFixedMiscCents;
+            _tmpFixedMiscCents = _cursor.getLong(_cursorIndexOfFixedMiscCents);
+            final String _tmpFixedMiscBreakdownJson;
+            _tmpFixedMiscBreakdownJson = _cursor.getString(_cursorIndexOfFixedMiscBreakdownJson);
+            final long _tmpOtherAdjustmentCents;
+            _tmpOtherAdjustmentCents = _cursor.getLong(_cursorIndexOfOtherAdjustmentCents);
+            final long _tmpTotalAmountCents;
+            _tmpTotalAmountCents = _cursor.getLong(_cursorIndexOfTotalAmountCents);
+            final long _tmpPaidAmountCents;
+            _tmpPaidAmountCents = _cursor.getLong(_cursorIndexOfPaidAmountCents);
+            final BillStatus _tmpStatus;
+            final String _tmp;
+            _tmp = _cursor.getString(_cursorIndexOfStatus);
+            _tmpStatus = __converters.toBillStatus(_tmp);
+            final String _tmpNotes;
+            _tmpNotes = _cursor.getString(_cursorIndexOfNotes);
+            final long _tmpCreatedAt;
+            _tmpCreatedAt = _cursor.getLong(_cursorIndexOfCreatedAt);
+            final long _tmpUpdatedAt;
+            _tmpUpdatedAt = _cursor.getLong(_cursorIndexOfUpdatedAt);
+            _item = new BillEntity(_tmpId,_tmpLeaseId,_tmpRoomId,_tmpBuildingId,_tmpBillingMonth,_tmpDueDate,_tmpRentCents,_tmpWaterCents,_tmpElectricityCents,_tmpFixedMiscCents,_tmpFixedMiscBreakdownJson,_tmpOtherAdjustmentCents,_tmpTotalAmountCents,_tmpPaidAmountCents,_tmpStatus,_tmpNotes,_tmpCreatedAt,_tmpUpdatedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
   public Object getAllUnpaidOrPartial(final Continuation<? super List<BillEntity>> $completion) {
     final String _sql = "SELECT * FROM bills WHERE status != 'PAID' ORDER BY dueDate ASC, id ASC";
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 0);
@@ -1054,6 +1228,37 @@ public final class BillDao_Impl implements BillDao {
     final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
     int _argIndex = 1;
     _statement.bindLong(_argIndex, roomId);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<Integer>() {
+      @Override
+      @NonNull
+      public Integer call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final Integer _result;
+          if (_cursor.moveToFirst()) {
+            final int _tmp;
+            _tmp = _cursor.getInt(0);
+            _result = _tmp;
+          } else {
+            _result = 0;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object countByBuildingId(final long buildingId,
+      final Continuation<? super Integer> $completion) {
+    final String _sql = "SELECT COUNT(*) FROM bills WHERE buildingId = ?";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 1);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, buildingId);
     final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
     return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<Integer>() {
       @Override

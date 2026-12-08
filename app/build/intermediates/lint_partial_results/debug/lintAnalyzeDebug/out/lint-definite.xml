@@ -391,17 +391,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/aptledger/app/ui/properties/PropertyDialogs.kt"
-                startOffset="12316"
-                endOffset="12330"/>
+                startOffset="12355"
+                endOffset="12369"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/aptledger/app/ui/properties/PropertyDialogs.kt"
-            line="287"
+            line="288"
             column="9"
-            startOffset="12316"
-            endLine="287"
+            startOffset="12355"
+            endLine="288"
             endColumn="23"
-            endOffset="12330"/>
+            endOffset="12369"/>
     </incident>
 
     <incident

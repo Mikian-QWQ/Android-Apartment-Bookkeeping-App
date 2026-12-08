@@ -539,13 +539,15 @@ class AdversarialRegressionTest {
         assertEquals(610_00L, janBillPartial.paidAmountCents)
 
         // Update meter reading AFTER partial payment (water -> 30.00) and also invoke overwriteUnpaid = true:
-        // PARTIAL bill MUST NOT be silently overwritten!
+        // BUG-09: fee-changing meter edits on a PARTIAL bill MUST be rejected so reading and bill stay consistent,
+        // and overwriteUnpaid = true MUST NOT silently overwrite the PARTIAL bill!
         assertTrue(
             repo.saveBatchMeterReadings(
                 YearMonth.of(2026, 1),
                 listOf(BatchMeterEntryInput(leaseId, roomId, currWaterHundredths = 30_00L, currElectricityHundredths = 200_00L))
-            ) is AppResult.Success
+            ) is AppResult.Error
         )
+        assertEquals(22_00L, db.meterReadingDao().getByLeaseAndMonth(leaseId, "2026-01")!!.currWaterHundredths)
         val regenJan = (repo.generateMonthlyBills(YearMonth.of(2026, 1), overwriteUnpaid = true) as AppResult.Success).data
         assertEquals(1, regenJan.skippedExistingCount)
         assertEquals(0, regenJan.updatedUnpaidCount)
@@ -561,8 +563,8 @@ class AdversarialRegressionTest {
         assertTrue(
             repo.saveBatchMeterReadings(
                 YearMonth.of(2026, 2),
-                // prior reading for 2026-01 is 30_00L water, 200_00L elec
-                listOf(BatchMeterEntryInput(leaseId, roomId, currWaterHundredths = 40_00L, currElectricityHundredths = 300_00L))
+                // prior reading for 2026-01 remains 22_00L water, 200_00L elec (+10t water, +100kwh elec)
+                listOf(BatchMeterEntryInput(leaseId, roomId, currWaterHundredths = 32_00L, currElectricityHundredths = 300_00L))
             ) is AppResult.Success
         )
         assertTrue(repo.generateMonthlyBills(YearMonth.of(2026, 2)) is AppResult.Success)
@@ -571,11 +573,11 @@ class AdversarialRegressionTest {
         assertEquals(1700_00L, febBill0.totalAmountCents)
 
         assertTrue(repo.updateBillAdjustment(febBill0.id, 50_00L, "增配书桌费") is AppResult.Success)
-        // Update 2026-02 meter on UNPAID bill: water 40 -> 45 (+5t -> water 75.00), total = 1700 + 25 + 50 = 1775
+        // Update 2026-02 meter on UNPAID bill: water 32 -> 37 (+5t -> water 75.00), total = 1700 + 25 + 50 = 1775
         assertTrue(
             repo.saveBatchMeterReadings(
                 YearMonth.of(2026, 2),
-                listOf(BatchMeterEntryInput(leaseId, roomId, currWaterHundredths = 45_00L, currElectricityHundredths = 300_00L))
+                listOf(BatchMeterEntryInput(leaseId, roomId, currWaterHundredths = 37_00L, currElectricityHundredths = 300_00L))
             ) is AppResult.Success
         )
         val febBillRefreshed = db.billDao().getById(febBill0.id)!!
@@ -586,7 +588,7 @@ class AdversarialRegressionTest {
         assertEquals(1775_00L, febBillRefreshed.totalAmountCents)
 
         // 4. Checkout on 2026-03-05: deposit = 2500.00
-        // Final utilities: water 45 -> 50 (5t * 5 = 25.00), elec 300 -> 350 (50kwh * 1 = 50.00)
+        // Final utilities: water 37 -> 42 (5t * 5 = 25.00), elec 300 -> 350 (50kwh * 1 = 50.00)
         // Deductions: 225.00 + 200.00 = 425.00 -> total checkout fees = 500.00
         // depositRemainingForBills = 2500 - 500 = 2000.00
         // Oldest unpaid bills: Jan (1000.00 remaining) -> fully PAID; Feb (1775.00 remaining) -> 1000.00 PARTIAL, 775.00 left
@@ -594,7 +596,7 @@ class AdversarialRegressionTest {
         val checkoutPreview = (repo.checkoutLease(
             leaseId = leaseId,
             checkoutDate = "2026-03-05",
-            checkoutWaterHundredths = 50_00L,
+            checkoutWaterHundredths = 42_00L,
             checkoutElectricityHundredths = 350_00L,
             deductions = listOf(
                 DeductionItem("保洁费", 225_00L),

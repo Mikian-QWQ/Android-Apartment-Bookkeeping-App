@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.aptledger.app.io.CsvExporterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T07:48:41" hostname="MikandeMacBook-Air.local" time="0.003">
+<testsuite name="com.aptledger.app.io.CsvExporterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:06:08" hostname="MikandeMacBook-Air.local" time="0.002">
   <properties/>
-  <testcase name="exportToString_neutralizesDangerousTextCells_whilePreservingPlainNumericCells" classname="com.aptledger.app.io.CsvExporterTest" time="0.003"/>
+  <testcase name="exportToString_neutralizesDangerousTextCells_whilePreservingPlainNumericCells" classname="com.aptledger.app.io.CsvExporterTest" time="0.002"/>
   <testcase name="exportToBytes_startsWithUtf8Bom_andContainsAllSixSections" classname="com.aptledger.app.io.CsvExporterTest" time="0.0"/>
   <testcase name="sanitizeTextCell_neutralizesFormulaInjectionTriggers_andQuotesRfc4180" classname="com.aptledger.app.io.CsvExporterTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

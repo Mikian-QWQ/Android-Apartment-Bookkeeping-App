@@ -172,7 +172,9 @@ data class BackupSummary(
     val meterReadingCount: Int,
     val billCount: Int,
     val paymentRecordCount: Int,
-    val expenseRecordCount: Int
+    val expenseRecordCount: Int,
+    val legacyCrossBuildingBillCount: Int = 0,
+    val legacyCrossBuildingExpenseCount: Int = 0
 )
 
 fun BuildingEntity.toDto(): BuildingDto = BuildingDto(

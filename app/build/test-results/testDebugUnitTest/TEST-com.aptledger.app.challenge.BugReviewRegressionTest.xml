@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aptledger.app.challenge.BugReviewRegressionTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:06:08" hostname="MikandeMacBook-Air.local" time="0.164">
+  <properties/>
+  <testcase name="bug06_restoreRejectsCrossEntityMismatchesAndAllowsLegacyZeroYuanUnpaidBill" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.014"/>
+  <testcase name="bug01_editHistoricalMeter_preservesMeterResetDownstreamEvenWhenPaid" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.011"/>
+  <testcase name="bug01_editHistoricalMeter_recalculatesSubsequentReadingAndUnpaidBill" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.01"/>
+  <testcase name="bug05_zeroAmountBills_autoSettleOnCreateAdjustAndRefreshWithoutFakePayments" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.009"/>
+  <testcase name="bug07_concurrentPaymentsDuringBackupAndExport_alwaysProduceConsistentSnapshots" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.033"/>
+  <testcase name="bug09_targetMonthPaidOrPartialBill_blocksMeterFeeChangeAndRollsBackWholeBatch" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.012"/>
+  <testcase name="bug09_targetMonthPaidBill_allowsMeterResetWhenUtilityFeesUnchanged" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.009"/>
+  <testcase name="bug03_checkInRejectsOverlapWithCheckoutDate_allowsSameDay_andPreventsDuplicateMonthBill" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.009"/>
+  <testcase name="bug01_editHistoricalMeter_rollsBackOnDownstreamConflictOrPaidBill" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.01"/>
+  <testcase name="bug02_checkoutBeforePostCheckoutReadingsOrBills_isBlockedConsistently" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.014"/>
+  <testcase name="bug11_legacyCrossBuildingRoomBillsAndExpenses_roundTripBackupAndPreserveReports" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.011"/>
+  <testcase name="bug04_roomWithHistoryCannotChangeBuilding_andReferencedBuildingCannotBeDeleted" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.011"/>
+  <testcase name="bug10_editHistoricalTargetMeter_preservesHistoricalPricesOnSaveAndPreview" classname="com.aptledger.app.challenge.BugReviewRegressionTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

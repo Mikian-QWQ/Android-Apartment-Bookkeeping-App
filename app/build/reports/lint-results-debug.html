@@ -179,7 +179,7 @@ document.getElementById(id).style.display = 'none';
     <div class="mdl-layout__header-row">
       <span class="mdl-layout-title">Lint Report: 55 warnings</span>
       <div class="mdl-layout-spacer"></div>
-      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Tue Dec 08 15:48:53 CST 2026 by AGP (8.7.3)</nav>
+      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Tue Dec 08 16:39:57 CST 2026 by AGP (8.7.3)</nav>
     </div>
   </header>
   <div class="mdl-layout__drawer">
@@ -961,14 +961,14 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/com/aptledger/app/ui/properties/PropertyDialogs.kt">../../src/main/java/com/aptledger/app/ui/properties/PropertyDialogs.kt</a>:287</span>: <span class="message">Prefer <code>mutableLongStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
-<span class="lineno">  284 </span>    ) -> Unit
-<span class="lineno">  285 </span>) {
-<span class="lineno">  286 </span>    <span class="keyword">var</span> selectedBuildingId by remember(initialRoom?.id, defaultBuildingId) {
-<span class="caretline"><span class="lineno">  287 </span>        <span class="warning">mutableStateOf</span>(initialRoom?.buildingId ?: defaultBuildingId ?: buildings.firstOrNull()?.id ?: <span class="number">0L</span>)</span>
-<span class="lineno">  288 </span>    }
-<span class="lineno">  289 </span>    <span class="keyword">var</span> roomNumber by remember(initialRoom?.id) { mutableStateOf(initialRoom?.roomNumber ?: <span class="string">""</span>) }
-<span class="lineno">  290 </span>    <span class="keyword">var</span> floorText by remember(initialRoom?.id) { mutableStateOf((initialRoom?.floor ?: <span class="number">1</span>).toString()) }
+<span class="location"><a href="../../src/main/java/com/aptledger/app/ui/properties/PropertyDialogs.kt">../../src/main/java/com/aptledger/app/ui/properties/PropertyDialogs.kt</a>:288</span>: <span class="message">Prefer <code>mutableLongStateOf</code> instead of <code>mutableStateOf</code></span><br /><pre class="errorlines">
+<span class="lineno">  285 </span>    ) -> Unit
+<span class="lineno">  286 </span>) {
+<span class="lineno">  287 </span>    <span class="keyword">var</span> selectedBuildingId by remember(initialRoom?.id, defaultBuildingId) {
+<span class="caretline"><span class="lineno">  288 </span>        <span class="warning">mutableStateOf</span>(initialRoom?.buildingId ?: defaultBuildingId ?: buildings.firstOrNull()?.id ?: <span class="number">0L</span>)</span>
+<span class="lineno">  289 </span>    }
+<span class="lineno">  290 </span>    <span class="keyword">var</span> roomNumber by remember(initialRoom?.id) { mutableStateOf(initialRoom?.roomNumber ?: <span class="string">""</span>) }
+<span class="lineno">  291 </span>    <span class="keyword">var</span> floorText by remember(initialRoom?.id) { mutableStateOf((initialRoom?.floor ?: <span class="number">1</span>).toString()) }
 </pre>
 
 </div>

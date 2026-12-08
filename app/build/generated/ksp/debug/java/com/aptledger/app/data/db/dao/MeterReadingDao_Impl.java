@@ -790,6 +790,178 @@ public final class MeterReadingDao_Impl implements MeterReadingDao {
   }
 
   @Override
+  public Object getAfterMonth(final long leaseId, final String billingMonth,
+      final Continuation<? super List<MeterReadingEntity>> $completion) {
+    final String _sql = "SELECT * FROM meter_readings WHERE leaseId = ? AND billingMonth > ? ORDER BY billingMonth ASC, id ASC";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, leaseId);
+    _argIndex = 2;
+    _statement.bindString(_argIndex, billingMonth);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<List<MeterReadingEntity>>() {
+      @Override
+      @NonNull
+      public List<MeterReadingEntity> call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfRoomId = CursorUtil.getColumnIndexOrThrow(_cursor, "roomId");
+          final int _cursorIndexOfLeaseId = CursorUtil.getColumnIndexOrThrow(_cursor, "leaseId");
+          final int _cursorIndexOfBillingMonth = CursorUtil.getColumnIndexOrThrow(_cursor, "billingMonth");
+          final int _cursorIndexOfPrevWaterHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "prevWaterHundredths");
+          final int _cursorIndexOfCurrWaterHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "currWaterHundredths");
+          final int _cursorIndexOfWaterUsageHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "waterUsageHundredths");
+          final int _cursorIndexOfWaterUnitPriceCents = CursorUtil.getColumnIndexOrThrow(_cursor, "waterUnitPriceCents");
+          final int _cursorIndexOfWaterFeeCents = CursorUtil.getColumnIndexOrThrow(_cursor, "waterFeeCents");
+          final int _cursorIndexOfPrevElectricityHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "prevElectricityHundredths");
+          final int _cursorIndexOfCurrElectricityHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "currElectricityHundredths");
+          final int _cursorIndexOfElectricityUsageHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityUsageHundredths");
+          final int _cursorIndexOfElectricityUnitPriceCents = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityUnitPriceCents");
+          final int _cursorIndexOfElectricityFeeCents = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityFeeCents");
+          final int _cursorIndexOfIsWaterMeterReset = CursorUtil.getColumnIndexOrThrow(_cursor, "isWaterMeterReset");
+          final int _cursorIndexOfIsElectricityMeterReset = CursorUtil.getColumnIndexOrThrow(_cursor, "isElectricityMeterReset");
+          final int _cursorIndexOfRecordedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "recordedAt");
+          final List<MeterReadingEntity> _result = new ArrayList<MeterReadingEntity>(_cursor.getCount());
+          while (_cursor.moveToNext()) {
+            final MeterReadingEntity _item;
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpRoomId;
+            _tmpRoomId = _cursor.getLong(_cursorIndexOfRoomId);
+            final long _tmpLeaseId;
+            _tmpLeaseId = _cursor.getLong(_cursorIndexOfLeaseId);
+            final String _tmpBillingMonth;
+            _tmpBillingMonth = _cursor.getString(_cursorIndexOfBillingMonth);
+            final long _tmpPrevWaterHundredths;
+            _tmpPrevWaterHundredths = _cursor.getLong(_cursorIndexOfPrevWaterHundredths);
+            final long _tmpCurrWaterHundredths;
+            _tmpCurrWaterHundredths = _cursor.getLong(_cursorIndexOfCurrWaterHundredths);
+            final long _tmpWaterUsageHundredths;
+            _tmpWaterUsageHundredths = _cursor.getLong(_cursorIndexOfWaterUsageHundredths);
+            final long _tmpWaterUnitPriceCents;
+            _tmpWaterUnitPriceCents = _cursor.getLong(_cursorIndexOfWaterUnitPriceCents);
+            final long _tmpWaterFeeCents;
+            _tmpWaterFeeCents = _cursor.getLong(_cursorIndexOfWaterFeeCents);
+            final long _tmpPrevElectricityHundredths;
+            _tmpPrevElectricityHundredths = _cursor.getLong(_cursorIndexOfPrevElectricityHundredths);
+            final long _tmpCurrElectricityHundredths;
+            _tmpCurrElectricityHundredths = _cursor.getLong(_cursorIndexOfCurrElectricityHundredths);
+            final long _tmpElectricityUsageHundredths;
+            _tmpElectricityUsageHundredths = _cursor.getLong(_cursorIndexOfElectricityUsageHundredths);
+            final long _tmpElectricityUnitPriceCents;
+            _tmpElectricityUnitPriceCents = _cursor.getLong(_cursorIndexOfElectricityUnitPriceCents);
+            final long _tmpElectricityFeeCents;
+            _tmpElectricityFeeCents = _cursor.getLong(_cursorIndexOfElectricityFeeCents);
+            final boolean _tmpIsWaterMeterReset;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfIsWaterMeterReset);
+            _tmpIsWaterMeterReset = _tmp != 0;
+            final boolean _tmpIsElectricityMeterReset;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfIsElectricityMeterReset);
+            _tmpIsElectricityMeterReset = _tmp_1 != 0;
+            final long _tmpRecordedAt;
+            _tmpRecordedAt = _cursor.getLong(_cursorIndexOfRecordedAt);
+            _item = new MeterReadingEntity(_tmpId,_tmpRoomId,_tmpLeaseId,_tmpBillingMonth,_tmpPrevWaterHundredths,_tmpCurrWaterHundredths,_tmpWaterUsageHundredths,_tmpWaterUnitPriceCents,_tmpWaterFeeCents,_tmpPrevElectricityHundredths,_tmpCurrElectricityHundredths,_tmpElectricityUsageHundredths,_tmpElectricityUnitPriceCents,_tmpElectricityFeeCents,_tmpIsWaterMeterReset,_tmpIsElectricityMeterReset,_tmpRecordedAt);
+            _result.add(_item);
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
+  public Object getLatestUpToMonth(final long leaseId, final String maxBillingMonth,
+      final Continuation<? super MeterReadingEntity> $completion) {
+    final String _sql = "SELECT * FROM meter_readings WHERE leaseId = ? AND billingMonth <= ? ORDER BY billingMonth DESC, id DESC LIMIT 1";
+    final RoomSQLiteQuery _statement = RoomSQLiteQuery.acquire(_sql, 2);
+    int _argIndex = 1;
+    _statement.bindLong(_argIndex, leaseId);
+    _argIndex = 2;
+    _statement.bindString(_argIndex, maxBillingMonth);
+    final CancellationSignal _cancellationSignal = DBUtil.createCancellationSignal();
+    return CoroutinesRoom.execute(__db, false, _cancellationSignal, new Callable<MeterReadingEntity>() {
+      @Override
+      @Nullable
+      public MeterReadingEntity call() throws Exception {
+        final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
+        try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfRoomId = CursorUtil.getColumnIndexOrThrow(_cursor, "roomId");
+          final int _cursorIndexOfLeaseId = CursorUtil.getColumnIndexOrThrow(_cursor, "leaseId");
+          final int _cursorIndexOfBillingMonth = CursorUtil.getColumnIndexOrThrow(_cursor, "billingMonth");
+          final int _cursorIndexOfPrevWaterHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "prevWaterHundredths");
+          final int _cursorIndexOfCurrWaterHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "currWaterHundredths");
+          final int _cursorIndexOfWaterUsageHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "waterUsageHundredths");
+          final int _cursorIndexOfWaterUnitPriceCents = CursorUtil.getColumnIndexOrThrow(_cursor, "waterUnitPriceCents");
+          final int _cursorIndexOfWaterFeeCents = CursorUtil.getColumnIndexOrThrow(_cursor, "waterFeeCents");
+          final int _cursorIndexOfPrevElectricityHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "prevElectricityHundredths");
+          final int _cursorIndexOfCurrElectricityHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "currElectricityHundredths");
+          final int _cursorIndexOfElectricityUsageHundredths = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityUsageHundredths");
+          final int _cursorIndexOfElectricityUnitPriceCents = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityUnitPriceCents");
+          final int _cursorIndexOfElectricityFeeCents = CursorUtil.getColumnIndexOrThrow(_cursor, "electricityFeeCents");
+          final int _cursorIndexOfIsWaterMeterReset = CursorUtil.getColumnIndexOrThrow(_cursor, "isWaterMeterReset");
+          final int _cursorIndexOfIsElectricityMeterReset = CursorUtil.getColumnIndexOrThrow(_cursor, "isElectricityMeterReset");
+          final int _cursorIndexOfRecordedAt = CursorUtil.getColumnIndexOrThrow(_cursor, "recordedAt");
+          final MeterReadingEntity _result;
+          if (_cursor.moveToFirst()) {
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final long _tmpRoomId;
+            _tmpRoomId = _cursor.getLong(_cursorIndexOfRoomId);
+            final long _tmpLeaseId;
+            _tmpLeaseId = _cursor.getLong(_cursorIndexOfLeaseId);
+            final String _tmpBillingMonth;
+            _tmpBillingMonth = _cursor.getString(_cursorIndexOfBillingMonth);
+            final long _tmpPrevWaterHundredths;
+            _tmpPrevWaterHundredths = _cursor.getLong(_cursorIndexOfPrevWaterHundredths);
+            final long _tmpCurrWaterHundredths;
+            _tmpCurrWaterHundredths = _cursor.getLong(_cursorIndexOfCurrWaterHundredths);
+            final long _tmpWaterUsageHundredths;
+            _tmpWaterUsageHundredths = _cursor.getLong(_cursorIndexOfWaterUsageHundredths);
+            final long _tmpWaterUnitPriceCents;
+            _tmpWaterUnitPriceCents = _cursor.getLong(_cursorIndexOfWaterUnitPriceCents);
+            final long _tmpWaterFeeCents;
+            _tmpWaterFeeCents = _cursor.getLong(_cursorIndexOfWaterFeeCents);
+            final long _tmpPrevElectricityHundredths;
+            _tmpPrevElectricityHundredths = _cursor.getLong(_cursorIndexOfPrevElectricityHundredths);
+            final long _tmpCurrElectricityHundredths;
+            _tmpCurrElectricityHundredths = _cursor.getLong(_cursorIndexOfCurrElectricityHundredths);
+            final long _tmpElectricityUsageHundredths;
+            _tmpElectricityUsageHundredths = _cursor.getLong(_cursorIndexOfElectricityUsageHundredths);
+            final long _tmpElectricityUnitPriceCents;
+            _tmpElectricityUnitPriceCents = _cursor.getLong(_cursorIndexOfElectricityUnitPriceCents);
+            final long _tmpElectricityFeeCents;
+            _tmpElectricityFeeCents = _cursor.getLong(_cursorIndexOfElectricityFeeCents);
+            final boolean _tmpIsWaterMeterReset;
+            final int _tmp;
+            _tmp = _cursor.getInt(_cursorIndexOfIsWaterMeterReset);
+            _tmpIsWaterMeterReset = _tmp != 0;
+            final boolean _tmpIsElectricityMeterReset;
+            final int _tmp_1;
+            _tmp_1 = _cursor.getInt(_cursorIndexOfIsElectricityMeterReset);
+            _tmpIsElectricityMeterReset = _tmp_1 != 0;
+            final long _tmpRecordedAt;
+            _tmpRecordedAt = _cursor.getLong(_cursorIndexOfRecordedAt);
+            _result = new MeterReadingEntity(_tmpId,_tmpRoomId,_tmpLeaseId,_tmpBillingMonth,_tmpPrevWaterHundredths,_tmpCurrWaterHundredths,_tmpWaterUsageHundredths,_tmpWaterUnitPriceCents,_tmpWaterFeeCents,_tmpPrevElectricityHundredths,_tmpCurrElectricityHundredths,_tmpElectricityUsageHundredths,_tmpElectricityUnitPriceCents,_tmpElectricityFeeCents,_tmpIsWaterMeterReset,_tmpIsElectricityMeterReset,_tmpRecordedAt);
+          } else {
+            _result = null;
+          }
+          return _result;
+        } finally {
+          _cursor.close();
+          _statement.release();
+        }
+      }
+    }, $completion);
+  }
+
+  @Override
   public Object getLatestForLease(final long leaseId,
       final Continuation<? super MeterReadingEntity> $completion) {
     final String _sql = "SELECT * FROM meter_readings WHERE leaseId = ? ORDER BY billingMonth DESC LIMIT 1";
