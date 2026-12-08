@@ -1,0 +1,267 @@
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:2: Warning: A newer version of com.android.application than 8.7.3 is available: 9.5.3 [AndroidGradlePluginVersion]
+agp = "8.7.3"
+      ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:2: Warning: A newer version of com.android.application than 8.7.3 is available: 9.5.3 [AndroidGradlePluginVersion]
+agp = "8.7.3"
+      ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:2: Warning: A newer version of com.android.application than 8.7.3 is available: 9.5.3 [AndroidGradlePluginVersion]
+agp = "8.7.3"
+      ~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:5: Warning: A newer version of androidx.compose:compose-bom than 2024.10.01 is available: 2026.12.00 [GradleDependency]
+composeBom = "2024.10.01"
+             ~~~~~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:5: Warning: A newer version of androidx.compose:compose-bom than 2024.10.01 is available: 2026.12.00 [GradleDependency]
+composeBom = "2024.10.01"
+             ~~~~~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:5: Warning: A newer version of androidx.compose:compose-bom than 2024.10.01 is available: 2026.12.00 [GradleDependency]
+composeBom = "2024.10.01"
+             ~~~~~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:6: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.3 is available: 2.10.2 [GradleDependency]
+navigationCompose = "2.8.3"
+                    ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:6: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.3 is available: 2.10.2 [GradleDependency]
+navigationCompose = "2.8.3"
+                    ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:6: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.3 is available: 2.10.2 [GradleDependency]
+navigationCompose = "2.8.3"
+                    ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:7: Warning: A newer version of androidx.activity:activity-compose than 1.9.3 is available: 1.13.0 [GradleDependency]
+activityCompose = "1.9.3"
+                  ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:7: Warning: A newer version of androidx.activity:activity-compose than 1.9.3 is available: 1.13.0 [GradleDependency]
+activityCompose = "1.9.3"
+                  ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:7: Warning: A newer version of androidx.activity:activity-compose than 1.9.3 is available: 1.13.0 [GradleDependency]
+activityCompose = "1.9.3"
+                  ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:8: Warning: A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.19.1 [GradleDependency]
+coreKtx = "1.15.0"
+          ~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:8: Warning: A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.19.1 [GradleDependency]
+coreKtx = "1.15.0"
+          ~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:8: Warning: A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.19.1 [GradleDependency]
+coreKtx = "1.15.0"
+          ~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycle = "2.8.7"
+            ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-compiler than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-compiler than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-compiler than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-ktx than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-ktx than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-ktx than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-runtime than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-runtime than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-runtime than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-testing than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-testing than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:10: Warning: A newer version of androidx.room:room-testing than 2.6.1 is available: 2.8.5 [GradleDependency]
+room = "2.6.1"
+       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:15: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+androidxTestExtJunit = "1.2.1"
+                       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:15: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+androidxTestExtJunit = "1.2.1"
+                       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:15: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+androidxTestExtJunit = "1.2.1"
+                       ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:16: Warning: A newer version of androidx.test:core-ktx than 1.6.1 is available: 1.7.0 [GradleDependency]
+androidxTestCore = "1.6.1"
+                   ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:16: Warning: A newer version of androidx.test:core-ktx than 1.6.1 is available: 1.7.0 [GradleDependency]
+androidxTestCore = "1.6.1"
+                   ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:16: Warning: A newer version of androidx.test:core-ktx than 1.6.1 is available: 1.7.0 [GradleDependency]
+androidxTestCore = "1.6.1"
+                   ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:17: Warning: A newer version of androidx.test.espresso:espresso-core than 3.6.1 is available: 3.7.0 [GradleDependency]
+espressoCore = "3.6.1"
+               ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:17: Warning: A newer version of androidx.test.espresso:espresso-core than 3.6.1 is available: 3.7.0 [GradleDependency]
+espressoCore = "3.6.1"
+               ~~~~~~~
+/Users/mikan/Desktop/geminiDemos/gradle/libs.versions.toml:17: Warning: A newer version of androidx.test.espresso:espresso-core than 3.6.1 is available: 3.7.0 [GradleDependency]
+espressoCore = "3.6.1"
+               ~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/components/CommonComponents.kt:122: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier
+    ~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/components/CommonComponents.kt:187: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/components/CommonComponents.kt:326: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier
+    ~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/components/CommonComponents.kt:387: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier
+    ~~~~~~~~
+/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/expenses/ExpensesAndReportsScreen.kt:85: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier
+    ~~~~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/Users/mikan/Desktop/geminiDemos/app/src/main/AndroidManifest.xml:10: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
+        android:allowBackup="false"
+                             ~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/Users/mikan/Desktop/geminiDemos/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/Users/mikan/Desktop/geminiDemos/app/src/main/java/com/aptledger/app/ui/properties/PropertyDialogs.kt:287: Information: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+        mutableStateOf(initialRoom?.buildingId ?: defaultBuildingId ?: buildings.firstOrNull()?.id ?: 0L)
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/Users/mikan/Desktop/geminiDemos/app/src/main/res/values/colors.xml:3: Warning: The resource R.color.ic_launcher_background appears to be unused [UnusedResources]
+    <color name="ic_launcher_background">#1B5E20</color>
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+/Users/mikan/Desktop/geminiDemos/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+/Users/mikan/Desktop/geminiDemos/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml:2: Warning: The application adaptive roundIcon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+
+   Explanation for issues of type "MonochromeLauncherIcon":
+   If android:roundIcon and android:icon are both in your manifest, you must
+   either remove the reference to android:roundIcon if it is not needed; or,
+   supply the monochrome icon in the drawable defined by the android:roundIcon
+   and android:icon attribute.
+
+   For example, if android:roundIcon and android:icon are both in the
+   manifest, a launcher might choose to use android:roundIcon over
+   android:icon to display the adaptive app icon. Therefore, your themed
+   application iconwill not show if your monochrome attribute is not also
+   specified in android:roundIcon.
+
+0 errors, 55 warnings

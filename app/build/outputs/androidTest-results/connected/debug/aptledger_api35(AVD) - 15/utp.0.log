@@ -1,0 +1,42 @@
+信息: Constructing runner from config.
+信息: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.aptledger.app"
+    test_package: "com.aptledger.app.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.aptledger.app/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+信息: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/Users/mikan/Desktop/geminiDemos/app/build/outputs/apk/debug/app-debug.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+apks_to_install {
+  apk_paths: "/Users/mikan/Desktop/geminiDemos/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+
+信息: No installables found in test fixture. Nothing to install.
+信息: Installing [/Users/mikan/Desktop/geminiDemos/app/build/outputs/apk/debug/app-debug.apk] on device emulator-5554.
+信息: Installing [/Users/mikan/Desktop/geminiDemos/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk] on device emulator-5554.
+信息: Start logcat streaming.
+信息: Running Android Instrumentation driver.
+信息: Copying files from device to host: /sdcard/Android/media/com.aptledger.app/additional_test_output to /Users/mikan/Desktop/geminiDemos/app/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/aptledger_api35(AVD) - 15
+信息: Stop logcat streaming.
+信息: Uninstalling com.aptledger.app for device emulator-5554.
+信息: Uninstalling com.aptledger.app.test for device emulator-5554.
+信息: Execute com.aptledger.app.AptLedgerE2EComposeTest.fullBusinessLifecycle_andPersistence_succeedsEndToEnd: PASSED
+信息: Execute com.aptledger.app.DeviceExportBackupInstrumentedTest.backupManager_exportMutateAndSha256VerifiedRestore_restoresOriginalSqliteDatabase: PASSED
+信息: Execute com.aptledger.app.DeviceExportBackupInstrumentedTest.exportCoordinator_writesUtf8BomCsvAndValidZipXlsxOnAndroidRuntime: PASSED
+信息: Execute com.aptledger.app.DeviceExportBackupInstrumentedTest.billImageGenerator_createsPngAndResolvesFileProviderUriOnDevice: PASSED

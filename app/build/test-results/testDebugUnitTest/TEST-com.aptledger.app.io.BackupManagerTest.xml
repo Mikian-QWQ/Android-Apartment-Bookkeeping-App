@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aptledger.app.io.BackupManagerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T07:48:41" hostname="MikandeMacBook-Air.local" time="0.12">
+  <properties/>
+  <testcase name="restoreFromJson_rejectsBrokenForeignKeyAndDuplicateActiveLease_beforeTouchingLiveDb" classname="com.aptledger.app.io.BackupManagerTest" time="0.021"/>
+  <testcase name="exportAndRestore_roundTripAcrossAllSevenTables_restoresWipedAndModifiedDb" classname="com.aptledger.app.io.BackupManagerTest" time="0.027"/>
+  <testcase name="exportBackupToFile_resolvesViaFileProviderAndBuildsShareIntent" classname="com.aptledger.app.io.BackupManagerTest" time="0.03"/>
+  <testcase name="restoreFromJson_rejectsTamperedPayloadOrChecksum_withoutTouchingLiveDb" classname="com.aptledger.app.io.BackupManagerTest" time="0.019"/>
+  <testcase name="exportBackupToFile_createsJsonFileInFilesDirBackups" classname="com.aptledger.app.io.BackupManagerTest" time="0.015"/>
+  <testcase name="checksumUtils_computesLowercase64HexAndVerifiesConstantTime" classname="com.aptledger.app.io.BackupManagerTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

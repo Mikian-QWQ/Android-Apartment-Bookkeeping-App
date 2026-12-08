@@ -1,0 +1,2 @@
+12-08 15:51:19.728  1696  1710 I TestRunner: started: exportCoordinator_writesUtf8BomCsvAndValidZipXlsxOnAndroidRuntime(com.aptledger.app.DeviceExportBackupInstrumentedTest)
+12-08 15:51:19.752  1696  1710 I TestRunner: finished: exportCoordinator_writesUtf8BomCsvAndValidZipXlsxOnAndroidRuntime(com.aptledger.app.DeviceExportBackupInstrumentedTest)

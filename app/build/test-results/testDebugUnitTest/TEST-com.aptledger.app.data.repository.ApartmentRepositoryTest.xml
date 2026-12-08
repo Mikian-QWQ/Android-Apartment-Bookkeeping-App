@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aptledger.app.data.repository.ApartmentRepositoryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T07:48:41" hostname="MikandeMacBook-Air.local" time="0.136">
+  <properties/>
+  <testcase name="paymentWriteOff_checkoutDepositOffset_andExpenseReportingConsistency" classname="com.aptledger.app.data.repository.ApartmentRepositoryTest" time="0.037"/>
+  <testcase name="buildingAndRoomCrud_andSafeDeleteInvariants" classname="com.aptledger.app.data.repository.ApartmentRepositoryTest" time="0.02"/>
+  <testcase name="batchMeterSave_autoRefreshesUnpaidBillPreservingAdjustmentAndNotes" classname="com.aptledger.app.data.repository.ApartmentRepositoryTest" time="0.037"/>
+  <testcase name="checkIn_enforcesSingleActiveLeasePerRoom" classname="com.aptledger.app.data.repository.ApartmentRepositoryTest" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

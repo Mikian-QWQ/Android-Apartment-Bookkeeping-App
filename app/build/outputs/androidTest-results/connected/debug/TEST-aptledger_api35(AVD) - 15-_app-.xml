@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.aptledger.app.AptLedgerE2EComposeTest" tests="4" failures="0" errors="0" skipped="0" time="65.345" timestamp="2026-12-08T07:51:20" hostname="localhost">
+  <properties>
+    <property name="device" value="aptledger_api35(AVD) - 15" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="fullBusinessLifecycle_andPersistence_succeedsEndToEnd" classname="com.aptledger.app.AptLedgerE2EComposeTest" time="64.94" />
+  <testcase name="backupManager_exportMutateAndSha256VerifiedRestore_restoresOriginalSqliteDatabase" classname="com.aptledger.app.DeviceExportBackupInstrumentedTest" time="0.021" />
+  <testcase name="exportCoordinator_writesUtf8BomCsvAndValidZipXlsxOnAndroidRuntime" classname="com.aptledger.app.DeviceExportBackupInstrumentedTest" time="0.031" />
+  <testcase name="billImageGenerator_createsPngAndResolvesFileProviderUriOnDevice" classname="com.aptledger.app.DeviceExportBackupInstrumentedTest" time="0.057" />
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aptledger.app.domain.service.MeterBillingEngineTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T07:48:41" hostname="MikandeMacBook-Air.local" time="0.001">
+  <properties/>
+  <testcase name="computeFixedMisc_serializesAndParsesBreakdownJson" classname="com.aptledger.app.domain.service.MeterBillingEngineTest" time="0.0"/>
+  <testcase name="computeMeterReading_calculatesUsageAndHalfUpFees" classname="com.aptledger.app.domain.service.MeterBillingEngineTest" time="0.0"/>
+  <testcase name="planMonthlyBills_refreshesUnpaidPreservingAdjustmentsAndSkipsPaidAndPartial" classname="com.aptledger.app.domain.service.MeterBillingEngineTest" time="0.001"/>
+  <testcase name="computeMeterReading_handlesMeterResetAndRejectsRollbackWithoutReset" classname="com.aptledger.app.domain.service.MeterBillingEngineTest" time="0.0"/>
+  <testcase name="computeRentForMonth_handlesMultiMonthPaymentCycle" classname="com.aptledger.app.domain.service.MeterBillingEngineTest" time="0.0"/>
+  <testcase name="planMonthlyBills_clampsDueDate_handlesHoldover_andIsIdempotent" classname="com.aptledger.app.domain.service.MeterBillingEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

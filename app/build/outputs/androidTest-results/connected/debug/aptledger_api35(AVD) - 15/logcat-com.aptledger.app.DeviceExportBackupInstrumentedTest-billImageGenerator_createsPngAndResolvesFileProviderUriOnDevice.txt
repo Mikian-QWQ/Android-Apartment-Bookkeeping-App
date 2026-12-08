@@ -1,0 +1,2 @@
+12-08 15:51:19.752  1696  1710 I TestRunner: started: billImageGenerator_createsPngAndResolvesFileProviderUriOnDevice(com.aptledger.app.DeviceExportBackupInstrumentedTest)
+12-08 15:51:19.801  1696  1710 I TestRunner: finished: billImageGenerator_createsPngAndResolvesFileProviderUriOnDevice(com.aptledger.app.DeviceExportBackupInstrumentedTest)
