@@ -1,5 +1,6 @@
 package com.aptledger.app.data.db.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -27,6 +28,8 @@ data class LeaseEntity(
     val roomId: Long,
     val tenantName: String,
     val tenantPhone: String,
+    @ColumnInfo(defaultValue = "")
+    val tenantIdCard: String = "",
     val startDate: String,
     val endDate: String,
     val paymentCycleMonths: Int = 1,

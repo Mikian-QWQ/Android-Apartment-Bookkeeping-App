@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.aptledger.app.data.db.dao.BillDao
 import com.aptledger.app.data.db.dao.BuildingDao
@@ -31,7 +32,7 @@ import com.aptledger.app.data.db.entity.RoomEntity
         PaymentRecordEntity::class,
         ExpenseRecordEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -46,7 +47,17 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "apt_ledger.db"
-        const val CURRENT_DB_VERSION = 1
+        const val CURRENT_DB_VERSION = 2
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Drop custom partial unique index before Room's validateMigration() runs;
+                // DatabaseCallback.onOpen() immediately recreates it after upgrade validation succeeds.
+                db.execSQL("DROP INDEX IF EXISTS idx_leases_single_active_per_room")
+                db.execSQL("ALTER TABLE rooms ADD COLUMN isArchived INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE leases ADD COLUMN tenantIdCard TEXT NOT NULL DEFAULT ''")
+            }
+        }
 
         const val CREATE_SINGLE_ACTIVE_LEASE_INDEX_SQL =
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_leases_single_active_per_room ON leases(roomId) WHERE status = 'ACTIVE'"
@@ -57,6 +68,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 DATABASE_NAME
             )
+                .addMigrations(MIGRATION_1_2)
                 .addCallback(DatabaseCallback())
                 .build()
         }
@@ -67,6 +79,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java
             )
                 .allowMainThreadQueries()
+                .addMigrations(MIGRATION_1_2)
                 .addCallback(DatabaseCallback())
                 .build()
         }
@@ -74,6 +87,11 @@ abstract class AppDatabase : RoomDatabase() {
         private class DatabaseCallback : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
+                db.execSQL(CREATE_SINGLE_ACTIVE_LEASE_INDEX_SQL)
+            }
+
+            override fun onOpen(db: SupportSQLiteDatabase) {
+                super.onOpen(db)
                 db.execSQL(CREATE_SINGLE_ACTIVE_LEASE_INDEX_SQL)
             }
         }

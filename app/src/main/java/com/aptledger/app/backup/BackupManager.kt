@@ -31,6 +31,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -214,10 +216,29 @@ class BackupManager(
             BackupPayload.serializer(),
             envelope.payload
         )
-        val checksumValid = ChecksumUtils.verifySha256ConstantTime(
+        var checksumValid = ChecksumUtils.verifySha256ConstantTime(
             expectedHex = envelope.sha256,
             bytes = canonicalPayload.toByteArray(Charsets.UTF_8)
         )
+        if (!checksumValid && envelope.schemaVersion < AppDatabase.CURRENT_DB_VERSION) {
+            // Backward compatibility: older schema v1 backups omitted newly added v2 default fields
+            // (e.g. RoomDto.isArchived, LeaseDto.tenantIdCard) when computing their SHA-256.
+            val rawPayloadElement = try {
+                canonicalJson.parseToJsonElement(rawJson).jsonObject["payload"]
+            } catch (_: Exception) {
+                null
+            }
+            if (rawPayloadElement != null) {
+                val rawCanonicalPayload = canonicalJson.encodeToString(
+                    JsonElement.serializer(),
+                    rawPayloadElement
+                )
+                checksumValid = ChecksumUtils.verifySha256ConstantTime(
+                    expectedHex = envelope.sha256,
+                    bytes = rawCanonicalPayload.toByteArray(Charsets.UTF_8)
+                )
+            }
+        }
         if (!checksumValid) {
             return AppResult.Error(INTEGRITY_FAILURE_MESSAGE)
         }
@@ -295,11 +316,13 @@ class BackupManager(
             if (l.id <= 0L || leasesById.containsKey(l.id)) {
                 return AppResult.Error("租约记录主键无效或重复（id=${l.id}）")
             }
-            if (!roomsById.containsKey(l.roomId)) {
-                return AppResult.Error("租约（id=${l.id}）引用了不存在的房间（roomId=${l.roomId}）")
-            }
+            val room = roomsById[l.roomId]
+                ?: return AppResult.Error("租约（id=${l.id}）引用了不存在的房间（roomId=${l.roomId}）")
             val leaseStatus = parseEnumOrNull<LeaseStatus>(l.status)
                 ?: return AppResult.Error("租约（id=${l.id}）状态枚举无效：${l.status}")
+            if (leaseStatus == LeaseStatus.ACTIVE && room.isArchived) {
+                return AppResult.Error("已归档房间（roomId=${l.roomId}）不能存在在租租约")
+            }
             if (leaseStatus == LeaseStatus.ACTIVE && !activeRoomIds.add(l.roomId)) {
                 return AppResult.Error("房间（roomId=${l.roomId}）存在多条在租租约，违反唯一约束")
             }
@@ -313,7 +336,8 @@ class BackupManager(
                 monthlyRentCents = l.monthlyRentCents,
                 depositCents = l.depositCents,
                 initialWaterHundredths = l.initialWaterHundredths,
-                initialElectricityHundredths = l.initialElectricityHundredths
+                initialElectricityHundredths = l.initialElectricityHundredths,
+                tenantIdCard = l.tenantIdCard
             ).let {
                 if (!it.isValid) return AppResult.Error("租约（id=${l.id}）数据无效：${it.errorMessageOrNull}")
             }

@@ -125,6 +125,7 @@ class XlsxExporter {
                 val ref = "${columnLetters(colIndex)}$excelRowNum"
                 when (cell) {
                     is ExportCell.Text -> appendInlineStrCell(this, ref, cell.value, styleIndex = 0)
+                    is ExportCell.SpreadsheetText -> appendInlineStrCell(this, ref, cell.value, styleIndex = 0)
                     is ExportCell.Number -> appendNumericCell(this, ref, cell.value)
                 }
             }

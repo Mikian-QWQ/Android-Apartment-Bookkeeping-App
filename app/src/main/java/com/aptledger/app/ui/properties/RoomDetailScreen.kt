@@ -16,16 +16,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.AddHome
+import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,8 +45,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aptledger.app.data.db.entity.LeaseEntity
 import com.aptledger.app.domain.model.BillStatus
 import com.aptledger.app.domain.model.PaymentChannel
+import com.aptledger.app.domain.util.InputValidator
 import com.aptledger.app.domain.util.MoneyUtils
 import com.aptledger.app.ui.billing.PaymentWriteOffDialog
 import com.aptledger.app.ui.components.BillStatusBadge
@@ -48,6 +57,7 @@ import com.aptledger.app.ui.components.InfoCard
 import com.aptledger.app.ui.components.KeyValueRow
 import com.aptledger.app.ui.components.RoomStatusBadges
 import com.aptledger.app.ui.components.SectionHeader
+import com.aptledger.app.ui.components.StatusBadge
 import com.aptledger.app.ui.theme.PrimaryBlue
 import com.aptledger.app.ui.theme.StatusDangerRed
 import com.aptledger.app.ui.theme.StatusOrange
@@ -69,6 +79,9 @@ fun RoomDetailScreen(
     var showDeleteRoomConfirm by remember { mutableStateOf(false) }
     var showCheckInDialog by remember { mutableStateOf(false) }
     var showCheckoutSheet by remember { mutableStateOf(false) }
+    var editingTenantLease by remember { mutableStateOf<LeaseEntity?>(null) }
+    var leaseToDelete by remember { mutableStateOf<LeaseEntity?>(null) }
+    var revealedIdCardLeaseIds by remember { mutableStateOf(setOf<Long>()) }
 
     LaunchedEffect(state.feedbackMessage) {
         val msg = state.feedbackMessage
@@ -78,8 +91,9 @@ fun RoomDetailScreen(
         }
     }
 
-    LaunchedEffect(state.isDeleted) {
+    LaunchedEffect(roomId, state.isDeleted) {
         if (state.isDeleted) {
+            viewModel.consumeRoomDeleted(roomId)
             onNavigateBack()
         }
     }
@@ -177,30 +191,60 @@ fun RoomDetailScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
+                if (room.isArchived) {
+                    StatusBadge(
+                        text = "已归档停用",
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = { showEditRoomDialog = true },
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("btn_edit_room")
                     ) {
-                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("编辑房间")
+                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text("编辑", style = MaterialTheme.typography.labelLarge)
+                    }
+                    if (state.activeLease == null) {
+                        OutlinedButton(
+                            onClick = { viewModel.setRoomArchived(room.id, !room.isArchived) },
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag(if (room.isArchived) "btn_unarchive_room" else "btn_archive_room")
+                        ) {
+                            Icon(
+                                imageVector = if (room.isArchived) Icons.Default.Unarchive else Icons.Default.Archive,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Text(
+                                text = if (room.isArchived) "恢复" else "归档",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
                     }
                     OutlinedButton(
                         onClick = { showDeleteRoomConfirm = true },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusDangerRed),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("btn_delete_room")
                     ) {
-                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("删除房间")
+                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text("删除", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -210,15 +254,84 @@ fun RoomDetailScreen(
         item {
             val activeLease = state.activeLease
             if (activeLease != null) {
+                val idRevealed = activeLease.id in revealedIdCardLeaseIds
                 InfoCard {
-                    SectionHeader(
-                        title = "当前在租租约",
-                        subtitle = "${activeLease.startDate} 至 ${activeLease.endDate}"
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SectionHeader(
+                            title = "当前在租租约",
+                            subtitle = "${activeLease.startDate} 至 ${activeLease.endDate}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = { editingTenantLease = activeLease },
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            modifier = Modifier.testTag("btn_edit_active_tenant")
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text("编辑信息", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     KeyValueRow("租客姓名", activeLease.tenantName, boldValue = true)
                     Spacer(modifier = Modifier.height(4.dp))
                     KeyValueRow("联系电话", activeLease.tenantPhone)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "身份证号",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = if (activeLease.tenantIdCard.isBlank()) {
+                                    "未填写"
+                                } else if (idRevealed) {
+                                    activeLease.tenantIdCard
+                                } else {
+                                    InputValidator.maskIdCard(activeLease.tenantIdCard)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = if (activeLease.tenantIdCard.isBlank()) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                modifier = Modifier.testTag("text_active_tenant_idcard")
+                            )
+                            if (activeLease.tenantIdCard.isNotBlank()) {
+                                IconButton(
+                                    onClick = {
+                                        revealedIdCardLeaseIds = if (idRevealed) {
+                                            revealedIdCardLeaseIds - activeLease.id
+                                        } else {
+                                            revealedIdCardLeaseIds + activeLease.id
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .testTag("btn_toggle_active_idcard")
+                                ) {
+                                    Icon(
+                                        imageVector = if (idRevealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        contentDescription = if (idRevealed) "隐藏身份证号" else "查看完整身份证号",
+                                        modifier = Modifier.size(16.dp),
+                                        tint = PrimaryBlue
+                                    )
+                                }
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     KeyValueRow("约定月租 / 实收押金", "${MoneyUtils.formatYuan(activeLease.monthlyRentCents)} / ${MoneyUtils.formatYuan(activeLease.depositCents)}")
                     Spacer(modifier = Modifier.height(4.dp))
@@ -239,6 +352,24 @@ fun RoomDetailScreen(
                         Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("退房结算")
+                    }
+                }
+            } else if (room.isArchived) {
+                InfoCard {
+                    SectionHeader(
+                        title = "房间已归档停用",
+                        subtitle = "已从日常房源列表与空置率统计中隐藏，历史收支报表完整保留"
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = { viewModel.setRoomArchived(room.id, false) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("btn_unarchive_room_card")
+                    ) {
+                        Icon(Icons.Default.Unarchive, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("恢复启用房间")
                     }
                 }
             } else {
@@ -333,10 +464,12 @@ fun RoomDetailScreen(
             items(state.historicalLeases, key = { "lease_${it.id}" }) { lease ->
                 val refund = lease.depositRefundCents ?: 0L
                 val decodedNotes = viewModel.checkoutSettlementEngine.decodeDeductionNotes(lease.checkoutDeductionNotes)
+                val histIdRevealed = lease.id in revealedIdCardLeaseIds
                 InfoCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = "${lease.tenantName} (${lease.tenantPhone})",
@@ -348,6 +481,48 @@ fun RoomDetailScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    }
+                    if (lease.tenantIdCard.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "身份证号",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = if (histIdRevealed) {
+                                        lease.tenantIdCard
+                                    } else {
+                                        InputValidator.maskIdCard(lease.tenantIdCard)
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                IconButton(
+                                    onClick = {
+                                        revealedIdCardLeaseIds = if (histIdRevealed) {
+                                            revealedIdCardLeaseIds - lease.id
+                                        } else {
+                                            revealedIdCardLeaseIds + lease.id
+                                        }
+                                    },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (histIdRevealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        contentDescription = if (histIdRevealed) "隐藏身份证号" else "查看完整身份证号",
+                                        modifier = Modifier.size(15.dp),
+                                        tint = PrimaryBlue
+                                    )
+                                }
+                            }
+                        }
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     KeyValueRow("租期", "${lease.startDate} ~ ${lease.endDate}")
@@ -373,6 +548,31 @@ fun RoomDetailScreen(
                         valueColor = if (refund >= 0L) StatusSuccessGreen else StatusDangerRed,
                         boldValue = true
                     )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(
+                            onClick = { editingTenantLease = lease },
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            modifier = Modifier.testTag("btn_edit_lease_${lease.id}")
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text("编辑信息", style = MaterialTheme.typography.labelMedium)
+                        }
+                        TextButton(
+                            onClick = { leaseToDelete = lease },
+                            colors = ButtonDefaults.textButtonColors(contentColor = StatusDangerRed),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                            modifier = Modifier.testTag("btn_delete_lease_${lease.id}")
+                        ) {
+                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text("删除记录", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                 }
             }
         }
@@ -414,16 +614,100 @@ fun RoomDetailScreen(
     }
 
     if (showDeleteRoomConfirm) {
+        val hasHistory = state.historicalLeases.isNotEmpty() || state.roomBills.isNotEmpty()
+        if (state.activeLease != null) {
+            ConfirmDialog(
+                title = "无法删除在租房间",
+                message = "房间“${room.roomNumber}”当前仍有在租租约，请先办理退房结算后再归档或删除。",
+                confirmText = "知道了",
+                onConfirm = { showDeleteRoomConfirm = false },
+                onDismiss = { showDeleteRoomConfirm = false }
+            )
+        } else if (!hasHistory) {
+            ConfirmDialog(
+                title = "删除房间",
+                message = "确认删除房间“${room.roomNumber}”吗？该操作不可恢复。",
+                confirmText = "确认删除",
+                isDestructive = true,
+                onConfirm = {
+                    showDeleteRoomConfirm = false
+                    viewModel.deleteRoom(room.id, forceDeleteHistory = false)
+                },
+                onDismiss = { showDeleteRoomConfirm = false }
+            )
+        } else {
+            AlertDialog(
+                onDismissRequest = { showDeleteRoomConfirm = false },
+                title = { Text("处理含历史记录的房间", fontWeight = FontWeight.Bold) },
+                text = {
+                    Text(
+                        text = "房间“${room.roomNumber}”存在历史租约或账单记录：\n\n" +
+                            "• 归档停用（推荐）：从房源列表和空置率中隐藏，完整保留历史收支报表。\n" +
+                            "• 彻底删除：同步清除该房间的历史租约、抄表、账单和收款记录（会影响对应月份的历史报表且不可恢复）。",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                },
+                confirmButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (!room.isArchived) {
+                            OutlinedButton(
+                                onClick = {
+                                    showDeleteRoomConfirm = false
+                                    viewModel.setRoomArchived(room.id, true)
+                                },
+                                modifier = Modifier.testTag("btn_dialog_archive_room")
+                            ) {
+                                Text("归档停用")
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                showDeleteRoomConfirm = false
+                                viewModel.deleteRoom(room.id, forceDeleteHistory = true)
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = StatusDangerRed),
+                            modifier = Modifier.testTag("btn_force_delete_room")
+                        ) {
+                            Text("彻底删除")
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteRoomConfirm = false }) { Text("取消") }
+                }
+            )
+        }
+    }
+
+    leaseToDelete?.let { targetLease ->
         ConfirmDialog(
-            title = "删除房间",
-            message = "确认删除房间“${room.roomNumber}”吗？若存在租约、抄表或账单记录，系统将阻止删除以保护账务完整。",
-            confirmText = "确认删除",
+            title = "删除历史租约记录",
+            message = "确认删除租客“${targetLease.tenantName}”（${targetLease.startDate} ~ ${targetLease.checkoutDate ?: targetLease.endDate}）的历史记录吗？将同步清理该租约关联的抄表、账单和收款记录，可能影响对应月份的历史收支报表，且不可恢复。",
+            confirmText = "彻底删除",
             isDestructive = true,
             onConfirm = {
-                showDeleteRoomConfirm = false
-                viewModel.deleteRoom(room.id)
+                leaseToDelete = null
+                viewModel.deleteHistoricalLease(targetLease.id)
             },
-            onDismiss = { showDeleteRoomConfirm = false }
+            onDismiss = { leaseToDelete = null }
+        )
+    }
+
+    editingTenantLease?.let { targetLease ->
+        EditTenantInfoDialog(
+            lease = targetLease,
+            isSubmitting = state.isSubmitting,
+            onDismiss = { editingTenantLease = null },
+            onConfirm = { name, phone, idCard, onError ->
+                viewModel.updateTenantInfo(
+                    leaseId = targetLease.id,
+                    tenantName = name,
+                    tenantPhone = phone,
+                    tenantIdCard = idCard,
+                    onSuccess = { editingTenantLease = null },
+                    onError = onError
+                )
+            }
         )
     }
 
@@ -433,11 +717,12 @@ fun RoomDetailScreen(
             today = viewModel.clockProvider.today(),
             isSubmitting = state.isSubmitting,
             onDismiss = { showCheckInDialog = false },
-            onConfirm = { name, phone, start, end, cycle, rentDay, water, elec, rent, deposit, onError ->
+            onConfirm = { name, phone, idCard, start, end, cycle, rentDay, water, elec, rent, deposit, onError ->
                 viewModel.checkIn(
                     roomId = room.id,
                     tenantName = name,
                     tenantPhone = phone,
+                    tenantIdCard = idCard,
                     startDate = start,
                     endDate = end,
                     paymentCycleMonths = cycle,

@@ -46,15 +46,16 @@ class DashboardCalculator(
             .sumOf { it.amountCents }
         val monthNetProfitCents = monthCollectedCents - monthExpenseCents
 
+        val activeRooms = rooms.filter { !it.isArchived }
         val roomStatuses = roomStatusResolver.resolveAllRooms(
             buildings = buildings,
-            rooms = rooms,
+            rooms = activeRooms,
             activeLeases = activeLeases,
             bills = bills,
             today = today,
             currentMonth = currentMonth
         )
-        val totalRooms = rooms.size
+        val totalRooms = activeRooms.size
         val vacantRooms = roomStatuses.count { it.primaryStatus == RoomStatus.VACANT }
         val rentedRooms = totalRooms - vacantRooms
         val vacancyRatePercent = if (totalRooms == 0) {
@@ -65,7 +66,7 @@ class DashboardCalculator(
 
         val alerts = roomStatusResolver.buildAlerts(
             buildings = buildings,
-            rooms = rooms,
+            rooms = activeRooms,
             activeLeases = activeLeases,
             bills = bills,
             today = today,

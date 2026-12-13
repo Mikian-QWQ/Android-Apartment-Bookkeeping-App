@@ -33,6 +33,16 @@ interface PaymentRecordDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertAll(payments: List<PaymentRecordEntity>)
 
+    @Query("DELETE FROM payment_records WHERE leaseId = :leaseId")
+    suspend fun deleteByLeaseId(leaseId: Long): Int
+
+    @Query(
+        "DELETE FROM payment_records " +
+            "WHERE leaseId IN (SELECT id FROM leases WHERE roomId = :roomId) " +
+            "OR billId IN (SELECT id FROM bills WHERE roomId = :roomId)"
+    )
+    suspend fun deleteByRoomId(roomId: Long): Int
+
     @Query("DELETE FROM payment_records")
     suspend fun deleteAll()
 }

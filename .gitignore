@@ -1,0 +1,26 @@
+# Android / Gradle
+local.properties
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+*.hprof
+
+# Built APKs / Release artifacts (distribute via GitHub Releases)
+dist/
+*.apk
+*.aab
+
+# Signing keys (never commit)
+*.keystore
+*.jks
+*.p12
+
+# IDE
+.idea/
+*.iml
+
+# macOS / OS
+.DS_Store
+Thumbs.db

@@ -151,7 +151,7 @@ fun PropertyListScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
-                    selected = state.selectedStatusFilter == null,
+                    selected = !state.showArchived && state.selectedStatusFilter == null,
                     onClick = { viewModel.selectStatusFilter(null) },
                     label = { Text("全部状态") },
                     modifier = Modifier.testTag("chip_status_all")
@@ -163,10 +163,18 @@ fun PropertyListScreen(
                     RoomStatus.VACANT
                 ).forEach { status ->
                     FilterChip(
-                        selected = state.selectedStatusFilter == status,
+                        selected = !state.showArchived && state.selectedStatusFilter == status,
                         onClick = { viewModel.selectStatusFilter(status) },
                         label = { Text(status.displayName) },
                         modifier = Modifier.testTag("chip_status_${status.name}")
+                    )
+                }
+                if (state.archivedRoomCount > 0 || state.showArchived) {
+                    FilterChip(
+                        selected = state.showArchived,
+                        onClick = { viewModel.setShowArchived(!state.showArchived) },
+                        label = { Text("已归档 (${state.archivedRoomCount})") },
+                        modifier = Modifier.testTag("chip_show_archived")
                     )
                 }
             }
@@ -340,7 +348,13 @@ private fun RoomStatusCard(
         RoomStatusBadges(info = info)
 
         Spacer(modifier = Modifier.height(8.dp))
-        if (activeLease != null) {
+        if (room.isArchived) {
+            Text(
+                text = "已归档停用 · 点击查看历史记录或恢复启用",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else if (activeLease != null) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween

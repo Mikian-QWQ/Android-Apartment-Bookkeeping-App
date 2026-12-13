@@ -518,17 +518,103 @@ class ApartmentRepository(
         }
     }
 
-    suspend fun deleteRoom(roomId: Long): ValidationResult {
-        roomDao.getById(roomId)
-            ?: return ValidationResult.Error("房间不存在")
-        val hasDependencies = leaseDao.countByRoomId(roomId) > 0 ||
-            billDao.countByRoomId(roomId) > 0 ||
-            meterReadingDao.countByRoomId(roomId) > 0
-        if (hasDependencies) {
-            return ValidationResult.Error("该房间存在租约、抄表或账单记录，不可删除")
+    suspend fun setRoomArchived(roomId: Long, archived: Boolean): ValidationResult {
+        return database.withTransaction {
+            val room = roomDao.getById(roomId)
+                ?: return@withTransaction ValidationResult.Error("房间不存在")
+            if (archived && leaseDao.getActiveLeaseByRoomId(roomId) != null) {
+                return@withTransaction ValidationResult.Error("该房间当前在租，请先办理退房后再归档停用")
+            }
+            if (room.isArchived != archived) {
+                roomDao.update(
+                    room.copy(
+                        isArchived = archived,
+                        updatedAt = clockProvider.nowMillis()
+                    )
+                )
+            }
+            ValidationResult.Valid
         }
-        roomDao.deleteById(roomId)
-        return ValidationResult.Valid
+    }
+
+    suspend fun deleteRoom(roomId: Long, forceDeleteHistory: Boolean = false): ValidationResult {
+        return try {
+            database.withTransaction {
+                roomDao.getById(roomId)
+                    ?: return@withTransaction ValidationResult.Error("房间不存在")
+                if (leaseDao.getActiveLeaseByRoomId(roomId) != null) {
+                    return@withTransaction ValidationResult.Error("该房间当前已有在租租约，请先办理退房后再删除")
+                }
+                val hasDependencies = leaseDao.countByRoomId(roomId) > 0 ||
+                    billDao.countByRoomId(roomId) > 0 ||
+                    meterReadingDao.countByRoomId(roomId) > 0
+                if (hasDependencies && !forceDeleteHistory) {
+                    return@withTransaction ValidationResult.Error("该房间存在租约、抄表或账单记录，不可直接删除")
+                }
+                if (hasDependencies) {
+                    // Cascade delete child records in strict child-to-parent order
+                    paymentRecordDao.deleteByRoomId(roomId)
+                    billDao.deleteByRoomId(roomId)
+                    meterReadingDao.deleteByRoomId(roomId)
+                    leaseDao.deleteByRoomId(roomId)
+                }
+                expenseRecordDao.clearRoomReference(roomId)
+                roomDao.deleteById(roomId)
+                ValidationResult.Valid
+            }
+        } catch (_: SQLiteConstraintException) {
+            ValidationResult.Error("该房间仍被业务记录引用，删除失败")
+        }
+    }
+
+    suspend fun deleteHistoricalLease(leaseId: Long): ValidationResult {
+        return try {
+            database.withTransaction {
+                val lease = leaseDao.getById(leaseId)
+                    ?: return@withTransaction ValidationResult.Error("租约记录不存在")
+                if (lease.status != LeaseStatus.CHECKED_OUT) {
+                    return@withTransaction ValidationResult.Error("当前在租租约不可直接删除，请先办理退房")
+                }
+                paymentRecordDao.deleteByLeaseId(leaseId)
+                billDao.deleteByLeaseId(leaseId)
+                meterReadingDao.deleteByLeaseId(leaseId)
+                leaseDao.deleteById(leaseId)
+                ValidationResult.Valid
+            }
+        } catch (_: SQLiteConstraintException) {
+            ValidationResult.Error("该历史租约仍被其他记录引用，删除失败")
+        }
+    }
+
+    suspend fun updateLeaseTenantInfo(
+        leaseId: Long,
+        tenantName: String,
+        tenantPhone: String,
+        tenantIdCard: String = ""
+    ): AppResult<Unit> {
+        InputValidator.validateRequiredName(tenantName, "租客姓名").let {
+            if (!it.isValid) return AppResult.Error(it.errorMessageOrNull ?: "租客姓名无效")
+        }
+        InputValidator.validatePhone(tenantPhone).let {
+            if (!it.isValid) return AppResult.Error(it.errorMessageOrNull ?: "手机号无效")
+        }
+        InputValidator.validateOptionalIdCard(tenantIdCard).let {
+            if (!it.isValid) return AppResult.Error(it.errorMessageOrNull ?: "身份证号无效")
+        }
+
+        return database.withTransaction {
+            val lease = leaseDao.getById(leaseId)
+                ?: return@withTransaction AppResult.Error("租约记录不存在")
+            leaseDao.update(
+                lease.copy(
+                    tenantName = tenantName.trim(),
+                    tenantPhone = tenantPhone.trim(),
+                    tenantIdCard = InputValidator.normalizeIdCard(tenantIdCard),
+                    updatedAt = clockProvider.nowMillis()
+                )
+            )
+            AppResult.Success(Unit)
+        }
     }
 
     // --- Tenant Check-in ---
@@ -544,7 +630,8 @@ class ApartmentRepository(
         initialWaterHundredths: Long = 0L,
         initialElectricityHundredths: Long = 0L,
         monthlyRentCents: Long,
-        depositCents: Long
+        depositCents: Long,
+        tenantIdCard: String = ""
     ): AppResult<Long> {
         InputValidator.validateLeaseInput(
             tenantName = tenantName,
@@ -556,14 +643,18 @@ class ApartmentRepository(
             monthlyRentCents = monthlyRentCents,
             depositCents = depositCents,
             initialWaterHundredths = initialWaterHundredths,
-            initialElectricityHundredths = initialElectricityHundredths
+            initialElectricityHundredths = initialElectricityHundredths,
+            tenantIdCard = tenantIdCard
         ).let {
             if (!it.isValid) return AppResult.Error(it.errorMessageOrNull ?: "入住信息无效")
         }
 
         return database.withTransaction {
-            roomDao.getById(roomId)
+            val room = roomDao.getById(roomId)
                 ?: return@withTransaction AppResult.Error("房间不存在")
+            if (room.isArchived) {
+                return@withTransaction AppResult.Error("该房间已归档停用，请先恢复启用后再办理入住")
+            }
             val newStartDate = DateUtils.parseLocalDateOrNull(startDate)
                 ?: return@withTransaction AppResult.Error("起租日期格式无效")
             val existingLeases = leaseDao.getByRoomId(roomId)
@@ -588,6 +679,7 @@ class ApartmentRepository(
                     roomId = roomId,
                     tenantName = tenantName.trim(),
                     tenantPhone = tenantPhone.trim(),
+                    tenantIdCard = InputValidator.normalizeIdCard(tenantIdCard),
                     startDate = startDate.trim(),
                     endDate = endDate.trim(),
                     paymentCycleMonths = paymentCycleMonths,

@@ -63,6 +63,7 @@ data class RoomDto(
     val sharedFeeCents: Long = 0L,
     val otherFixedFeeCents: Long = 0L,
     val notes: String = "",
+    val isArchived: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long
 )
@@ -73,6 +74,7 @@ data class LeaseDto(
     val roomId: Long,
     val tenantName: String,
     val tenantPhone: String,
+    val tenantIdCard: String = "",
     val startDate: String,
     val endDate: String,
     val paymentCycleMonths: Int = 1,
@@ -212,6 +214,7 @@ fun RoomEntity.toDto(): RoomDto = RoomDto(
     sharedFeeCents = sharedFeeCents,
     otherFixedFeeCents = otherFixedFeeCents,
     notes = notes,
+    isArchived = isArchived,
     createdAt = createdAt,
     updatedAt = updatedAt
 )
@@ -231,6 +234,7 @@ fun RoomDto.toEntity(): RoomEntity = RoomEntity(
     sharedFeeCents = sharedFeeCents,
     otherFixedFeeCents = otherFixedFeeCents,
     notes = notes,
+    isArchived = isArchived,
     createdAt = createdAt,
     updatedAt = updatedAt
 )
@@ -240,6 +244,7 @@ fun LeaseEntity.toDto(): LeaseDto = LeaseDto(
     roomId = roomId,
     tenantName = tenantName,
     tenantPhone = tenantPhone,
+    tenantIdCard = tenantIdCard,
     startDate = startDate,
     endDate = endDate,
     paymentCycleMonths = paymentCycleMonths,
@@ -267,6 +272,7 @@ fun LeaseDto.toEntity(): LeaseEntity = LeaseEntity(
     roomId = roomId,
     tenantName = tenantName,
     tenantPhone = tenantPhone,
+    tenantIdCard = tenantIdCard,
     startDate = startDate,
     endDate = endDate,
     paymentCycleMonths = paymentCycleMonths,

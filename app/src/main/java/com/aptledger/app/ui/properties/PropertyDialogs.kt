@@ -536,6 +536,7 @@ fun CheckInDialog(
     onConfirm: (
         tenantName: String,
         tenantPhone: String,
+        tenantIdCard: String,
         startDate: String,
         endDate: String,
         paymentCycleMonths: Int,
@@ -549,6 +550,7 @@ fun CheckInDialog(
 ) {
     var tenantName by remember { mutableStateOf("") }
     var tenantPhone by remember { mutableStateOf("") }
+    var tenantIdCard by remember { mutableStateOf("") }
     var startDate by remember { mutableStateOf(today.toString()) }
     var endDate by remember { mutableStateOf(today.plusYears(1).minusDays(1).toString()) }
     var paymentCycleText by remember { mutableStateOf("1") }
@@ -592,6 +594,19 @@ fun CheckInDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("input_checkin_phone")
+                )
+                OutlinedTextField(
+                    value = tenantIdCard,
+                    onValueChange = {
+                        tenantIdCard = it.filter { ch -> ch.isDigit() || ch == 'x' || ch == 'X' }.take(18)
+                        localError = null
+                    },
+                    label = { Text("身份证号（选填，18位）") },
+                    placeholder = { Text("选填，支持18位二代身份证校验") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("input_checkin_idcard")
                 )
                 DateInputWithPicker(
                     value = startDate,
@@ -678,6 +693,7 @@ fun CheckInDialog(
                     val validation = InputValidator.validateLeaseInput(
                         tenantName = tenantName,
                         tenantPhone = tenantPhone,
+                        tenantIdCard = tenantIdCard,
                         startDate = startDate,
                         endDate = endDate,
                         paymentCycleMonths = cycle,
@@ -691,7 +707,19 @@ fun CheckInDialog(
                         localError = validation.errorMessageOrNull
                         return@Button
                     }
-                    onConfirm(tenantName, tenantPhone, startDate, endDate, cycle, rentDay, water, elec, rent, deposit) { errMsg ->
+                    onConfirm(
+                        tenantName,
+                        tenantPhone,
+                        tenantIdCard,
+                        startDate,
+                        endDate,
+                        cycle,
+                        rentDay,
+                        water,
+                        elec,
+                        rent,
+                        deposit
+                    ) { errMsg ->
                         localError = errMsg
                     }
                 },
@@ -699,6 +727,103 @@ fun CheckInDialog(
                 modifier = Modifier.testTag("btn_confirm_checkin")
             ) {
                 Text(if (isSubmitting) "提交中..." else "确认入住")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text("取消") }
+        }
+    )
+}
+
+@Composable
+fun EditTenantInfoDialog(
+    lease: LeaseEntity,
+    isSubmitting: Boolean = false,
+    onDismiss: () -> Unit,
+    onConfirm: (
+        tenantName: String,
+        tenantPhone: String,
+        tenantIdCard: String,
+        onError: (String) -> Unit
+    ) -> Unit
+) {
+    var tenantName by remember(lease.id) { mutableStateOf(lease.tenantName) }
+    var tenantPhone by remember(lease.id) { mutableStateOf(lease.tenantPhone) }
+    var tenantIdCard by remember(lease.id) { mutableStateOf(lease.tenantIdCard) }
+    var localError by remember(lease.id) { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
+        title = { Text("编辑租客信息", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .imePadding(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = tenantName,
+                    onValueChange = { tenantName = it; localError = null },
+                    label = { Text("租客姓名 *") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("input_edit_tenant_name")
+                )
+                OutlinedTextField(
+                    value = tenantPhone,
+                    onValueChange = { tenantPhone = it; localError = null },
+                    label = { Text("手机号 *") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("input_edit_tenant_phone")
+                )
+                OutlinedTextField(
+                    value = tenantIdCard,
+                    onValueChange = {
+                        tenantIdCard = it.filter { ch -> ch.isDigit() || ch == 'x' || ch == 'X' }.take(18)
+                        localError = null
+                    },
+                    label = { Text("身份证号（选填，18位）") },
+                    placeholder = { Text("可随时补录或清空") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("input_edit_tenant_idcard")
+                )
+                ErrorBanner(localError)
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val nameRes = InputValidator.validateRequiredName(tenantName, "租客姓名")
+                    if (!nameRes.isValid) {
+                        localError = nameRes.errorMessageOrNull
+                        return@Button
+                    }
+                    val phoneRes = InputValidator.validatePhone(tenantPhone)
+                    if (!phoneRes.isValid) {
+                        localError = phoneRes.errorMessageOrNull
+                        return@Button
+                    }
+                    val idRes = InputValidator.validateOptionalIdCard(tenantIdCard)
+                    if (!idRes.isValid) {
+                        localError = idRes.errorMessageOrNull
+                        return@Button
+                    }
+                    onConfirm(tenantName, tenantPhone, tenantIdCard) { errMsg ->
+                        localError = errMsg
+                    }
+                },
+                enabled = !isSubmitting,
+                modifier = Modifier.testTag("btn_confirm_edit_tenant")
+            ) {
+                Text(if (isSubmitting) "保存中..." else "保存")
             }
         },
         dismissButton = {

@@ -69,6 +69,12 @@ interface BillDao {
     @Update
     suspend fun update(bill: BillEntity)
 
+    @Query("DELETE FROM bills WHERE leaseId = :leaseId")
+    suspend fun deleteByLeaseId(leaseId: Long): Int
+
+    @Query("DELETE FROM bills WHERE roomId = :roomId")
+    suspend fun deleteByRoomId(roomId: Long): Int
+
     @Query("DELETE FROM bills")
     suspend fun deleteAll()
 }

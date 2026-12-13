@@ -1,5 +1,6 @@
 package com.aptledger.app.data.db.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -36,6 +37,8 @@ data class RoomEntity(
     val sharedFeeCents: Long = 0L,
     val otherFixedFeeCents: Long = 0L,
     val notes: String = "",
+    @ColumnInfo(defaultValue = "0")
+    val isArchived: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long
 )

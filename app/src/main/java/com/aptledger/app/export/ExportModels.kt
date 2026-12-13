@@ -23,6 +23,7 @@ data class ExportSnapshot(
 internal sealed interface ExportCell {
     data class Text(val value: String) : ExportCell
     data class Number(val value: String) : ExportCell
+    data class SpreadsheetText(val value: String) : ExportCell
 }
 
 internal data class ExportSection(
@@ -213,6 +214,7 @@ internal object ExportSectionBuilder {
             "房号",
             "租客",
             "手机号",
+            "身份证号",
             "起租日期",
             "到期日期",
             "付款周期(月)",
@@ -241,6 +243,7 @@ internal object ExportSectionBuilder {
                 ExportCell.Text(room?.roomNumber.orEmpty()),
                 ExportCell.Text(lease.tenantName),
                 ExportCell.Text(lease.tenantPhone),
+                ExportCell.SpreadsheetText(lease.tenantIdCard),
                 ExportCell.Text(lease.startDate),
                 ExportCell.Text(lease.endDate),
                 ExportCell.Number(lease.paymentCycleMonths.toString()),
@@ -275,6 +278,7 @@ internal object ExportSectionBuilder {
             "物业费(元)",
             "公摊费(元)",
             "其他固定杂费(元)",
+            "房源状态",
             "备注"
         )
         val rows = rooms.sortedWith(
@@ -298,6 +302,7 @@ internal object ExportSectionBuilder {
                 ExportCell.Number(com.aptledger.app.domain.util.MoneyUtils.formatPlainYuan(room.propertyFeeCents)),
                 ExportCell.Number(com.aptledger.app.domain.util.MoneyUtils.formatPlainYuan(room.sharedFeeCents)),
                 ExportCell.Number(com.aptledger.app.domain.util.MoneyUtils.formatPlainYuan(room.otherFixedFeeCents)),
+                ExportCell.Text(if (room.isArchived) "已归档" else "启用中"),
                 ExportCell.Text(room.notes)
             )
         }

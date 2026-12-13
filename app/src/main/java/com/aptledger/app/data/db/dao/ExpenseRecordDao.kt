@@ -43,6 +43,9 @@ interface ExpenseRecordDao {
     @Update
     suspend fun update(expense: ExpenseRecordEntity)
 
+    @Query("UPDATE expense_records SET roomId = NULL WHERE roomId = :roomId")
+    suspend fun clearRoomReference(roomId: Long): Int
+
     @Query("DELETE FROM expense_records WHERE id = :id")
     suspend fun deleteById(id: Long): Int
 

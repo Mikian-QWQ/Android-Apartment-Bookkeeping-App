@@ -34,6 +34,8 @@ data class PropertiesUiState(
     val rooms: List<RoomStatusInfo> = emptyList(),
     val selectedBuildingId: Long? = null,
     val selectedStatusFilter: RoomStatus? = null,
+    val showArchived: Boolean = false,
+    val archivedRoomCount: Int = 0,
     val isSubmitting: Boolean = false,
     val feedbackMessage: String? = null
 )
@@ -63,6 +65,7 @@ class PropertiesViewModel(
 
     private val selectedBuildingIdFlow = MutableStateFlow<Long?>(null)
     private val selectedStatusFilterFlow = MutableStateFlow<RoomStatus?>(null)
+    private val showArchivedFlow = MutableStateFlow(false)
     private val isSubmittingFlow = MutableStateFlow(false)
     private val feedbackFlow = MutableStateFlow<String?>(null)
 
@@ -74,9 +77,10 @@ class PropertiesViewModel(
             repository.observeBuildings(),
             repository.observeRoomStatuses(),
             selectedBuildingIdFlow,
-            selectedStatusFilterFlow
-        ) { buildings, allRooms, buildingId, statusFilter ->
-            arrayOf(buildings, allRooms, buildingId, statusFilter)
+            selectedStatusFilterFlow,
+            showArchivedFlow
+        ) { buildings, allRooms, buildingId, statusFilter, showArchived ->
+            arrayOf(buildings, allRooms, buildingId, statusFilter, showArchived)
         },
         isSubmittingFlow,
         feedbackFlow
@@ -87,11 +91,16 @@ class PropertiesViewModel(
         val allRooms = part1[1] as List<RoomStatusInfo>
         val buildingId = part1[2] as Long?
         val statusFilter = part1[3] as RoomStatus?
+        val showArchived = part1[4] as Boolean
 
+        val archivedCount = allRooms.count { info ->
+            info.room.isArchived && (buildingId == null || info.room.buildingId == buildingId)
+        }
         val filtered = allRooms.filter { info ->
             val matchBuilding = buildingId == null || info.room.buildingId == buildingId
-            val matchStatus = statusFilter == null || info.primaryStatus == statusFilter
-            matchBuilding && matchStatus
+            val matchArchive = if (showArchived) info.room.isArchived else !info.room.isArchived
+            val matchStatus = showArchived || statusFilter == null || info.primaryStatus == statusFilter
+            matchBuilding && matchArchive && matchStatus
         }.sortedWith(compareBy<RoomStatusInfo> { it.buildingName }.thenBy { it.room.roomNumber })
 
         PropertiesUiState(
@@ -99,6 +108,8 @@ class PropertiesViewModel(
             rooms = filtered,
             selectedBuildingId = buildingId,
             selectedStatusFilter = statusFilter,
+            showArchived = showArchived,
+            archivedRoomCount = archivedCount,
             isSubmitting = submitting,
             feedbackMessage = feedback
         )
@@ -113,7 +124,12 @@ class PropertiesViewModel(
     }
 
     fun selectStatusFilter(status: RoomStatus?) {
+        showArchivedFlow.value = false
         selectedStatusFilterFlow.value = status
+    }
+
+    fun setShowArchived(show: Boolean) {
+        showArchivedFlow.value = show
     }
 
     fun saveBuilding(
@@ -221,9 +237,18 @@ class PropertiesViewModel(
     private val checkoutPreviewFlow = MutableStateFlow<CheckoutSettlementPreview?>(null)
     private val checkoutPreviewErrorFlow = MutableStateFlow<String?>(null)
     private val detailBillToPayFlow = MutableStateFlow<BillDetailItem?>(null)
-    private val detailDeletedFlow = MutableStateFlow(false)
+    private val deletedRoomIdFlow = MutableStateFlow<Long?>(null)
 
     fun observeRoomDetail(roomId: Long): StateFlow<RoomDetailUiState> {
+        // Reset stale transient state belonging to previously viewed rooms without clearing
+        // an unconsumed deletion event for this specific roomId.
+        checkoutPreviewFlow.value = null
+        checkoutPreviewErrorFlow.value = null
+        detailBillToPayFlow.value = null
+        if (deletedRoomIdFlow.value != null && deletedRoomIdFlow.value != roomId) {
+            deletedRoomIdFlow.value = null
+        }
+
         refreshPrevReadingsForRoom(roomId)
         val reactiveLeasesFlow = repository.observeLeasesByRoom(roomId).onEach {
             refreshPrevReadingsForRoom(roomId)
@@ -246,9 +271,9 @@ class PropertiesViewModel(
                 checkoutPreviewFlow,
                 checkoutPreviewErrorFlow,
                 detailBillToPayFlow,
-                detailDeletedFlow
-            ) { prev, preview, previewErr, payBill, deleted ->
-                arrayOf(prev, preview, previewErr, payBill, deleted)
+                deletedRoomIdFlow
+            ) { prev, preview, previewErr, payBill, deletedRoomId ->
+                arrayOf(prev, preview, previewErr, payBill, deletedRoomId)
             },
             isSubmittingFlow,
             feedbackFlow
@@ -267,7 +292,7 @@ class PropertiesViewModel(
             val preview = part2[1] as CheckoutSettlementPreview?
             val previewErr = part2[2] as String?
             val payBill = part2[3] as BillDetailItem?
-            val deleted = part2[4] as Boolean
+            val deletedRoomId = part2[4] as Long?
 
             val statusInfo = statuses.find { it.room.id == roomId }
             val room = statusInfo?.room
@@ -289,7 +314,7 @@ class PropertiesViewModel(
                 checkoutPreviewError = previewErr,
                 billForPayment = payBill,
                 isSubmitting = submitting,
-                isDeleted = deleted,
+                isDeleted = deletedRoomId == roomId,
                 feedbackMessage = feedback
             )
         }.stateIn(
@@ -312,14 +337,86 @@ class PropertiesViewModel(
         }
     }
 
-    fun deleteRoom(roomId: Long) {
+    fun setRoomArchived(roomId: Long, archived: Boolean) {
         viewModelScope.launch {
-            when (val res = repository.deleteRoom(roomId)) {
-                is ValidationResult.Error -> feedbackFlow.value = res.message
-                ValidationResult.Valid -> {
-                    detailDeletedFlow.value = true
-                    feedbackFlow.value = "房间已删除"
+            try {
+                when (val res = repository.setRoomArchived(roomId, archived)) {
+                    is ValidationResult.Error -> feedbackFlow.value = res.message
+                    ValidationResult.Valid -> {
+                        feedbackFlow.value = if (archived) "房间已归档停用（历史报表已保留）" else "房间已恢复启用"
+                    }
                 }
+            } catch (e: Exception) {
+                feedbackFlow.value = "操作失败：${e.message ?: "请稍后重试"}"
+            }
+        }
+    }
+
+    fun consumeRoomDeleted(roomId: Long) {
+        if (deletedRoomIdFlow.value == roomId) {
+            deletedRoomIdFlow.value = null
+        }
+    }
+
+    fun deleteRoom(roomId: Long, forceDeleteHistory: Boolean = false) {
+        viewModelScope.launch {
+            try {
+                when (val res = repository.deleteRoom(roomId, forceDeleteHistory)) {
+                    is ValidationResult.Error -> feedbackFlow.value = res.message
+                    ValidationResult.Valid -> {
+                        deletedRoomIdFlow.value = roomId
+                        feedbackFlow.value = if (forceDeleteHistory) "房间及历史记录已彻底删除" else "房间已删除"
+                    }
+                }
+            } catch (e: Exception) {
+                feedbackFlow.value = "删除房间失败：${e.message ?: "请稍后重试"}"
+            }
+        }
+    }
+
+    fun deleteHistoricalLease(leaseId: Long) {
+        viewModelScope.launch {
+            try {
+                when (val res = repository.deleteHistoricalLease(leaseId)) {
+                    is ValidationResult.Error -> feedbackFlow.value = res.message
+                    ValidationResult.Valid -> {
+                        feedbackFlow.value = "历史租约及关联记录已删除"
+                    }
+                }
+            } catch (e: Exception) {
+                feedbackFlow.value = "删除历史租约失败：${e.message ?: "请稍后重试"}"
+            }
+        }
+    }
+
+    fun updateTenantInfo(
+        leaseId: Long,
+        tenantName: String,
+        tenantPhone: String,
+        tenantIdCard: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (isSubmittingFlow.value) return
+        viewModelScope.launch {
+            isSubmittingFlow.value = true
+            try {
+                when (
+                    val res = repository.updateLeaseTenantInfo(
+                        leaseId = leaseId,
+                        tenantName = tenantName,
+                        tenantPhone = tenantPhone,
+                        tenantIdCard = tenantIdCard
+                    )
+                ) {
+                    is AppResult.Error -> onError(res.message)
+                    is AppResult.Success -> {
+                        feedbackFlow.value = "租客信息已更新"
+                        onSuccess()
+                    }
+                }
+            } finally {
+                isSubmittingFlow.value = false
             }
         }
     }
@@ -328,6 +425,7 @@ class PropertiesViewModel(
         roomId: Long,
         tenantName: String,
         tenantPhone: String,
+        tenantIdCard: String = "",
         startDate: String,
         endDate: String,
         paymentCycleMonths: Int,
@@ -347,6 +445,7 @@ class PropertiesViewModel(
                     roomId = roomId,
                     tenantName = tenantName,
                     tenantPhone = tenantPhone,
+                    tenantIdCard = tenantIdCard,
                     startDate = startDate,
                     endDate = endDate,
                     paymentCycleMonths = paymentCycleMonths,

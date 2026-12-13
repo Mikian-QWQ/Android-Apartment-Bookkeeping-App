@@ -46,6 +46,12 @@ interface LeaseDao {
     @Update
     suspend fun update(lease: LeaseEntity)
 
+    @Query("DELETE FROM leases WHERE id = :id")
+    suspend fun deleteById(id: Long): Int
+
+    @Query("DELETE FROM leases WHERE roomId = :roomId")
+    suspend fun deleteByRoomId(roomId: Long): Int
+
     @Query("DELETE FROM leases")
     suspend fun deleteAll()
 }

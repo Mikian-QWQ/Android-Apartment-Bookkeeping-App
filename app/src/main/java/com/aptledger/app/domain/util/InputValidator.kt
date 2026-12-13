@@ -6,6 +6,9 @@ object InputValidator {
     const val MAX_NAME_LENGTH = 64
     const val MAX_NOTES_LENGTH = 300
     private val PHONE_ALLOWED_REGEX = Regex("^[+\\d][\\d\\-\\s]{5,18}\\d$")
+    private val ID_CARD_18_REGEX = Regex("^[1-9]\\d{5}(19|20)\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{3}[\\dX]$")
+    private val ID_CARD_WEIGHTS = intArrayOf(7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
+    private val ID_CARD_CHECK_CHARS = charArrayOf('1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2')
     private val UNSAFE_FILENAME_REGEX = Regex("[^a-zA-Z0-9._\\-\\u4e00-\\u9fa5]")
 
     fun validateRequiredName(
@@ -54,6 +57,41 @@ object InputValidator {
             return ValidationResult.Error("手机号有效数字位数需在7-20位之间")
         }
         return ValidationResult.Valid
+    }
+
+    fun normalizeIdCard(raw: String): String = raw.trim().uppercase()
+
+    fun validateOptionalIdCard(raw: String): ValidationResult {
+        val normalized = normalizeIdCard(raw)
+        if (normalized.isEmpty()) {
+            return ValidationResult.Valid
+        }
+        if (normalized.length != 18 || !ID_CARD_18_REGEX.matches(normalized)) {
+            return ValidationResult.Error("身份证号格式无效，请输入18位二代身份证号")
+        }
+        val birthDateStr = "${normalized.substring(6, 10)}-${normalized.substring(10, 12)}-${normalized.substring(12, 14)}"
+        if (DateUtils.parseLocalDateOrNull(birthDateStr) == null) {
+            return ValidationResult.Error("身份证号中的出生日期无效")
+        }
+        var sum = 0
+        for (i in 0 until 17) {
+            sum += (normalized[i] - '0') * ID_CARD_WEIGHTS[i]
+        }
+        val expectedCheck = ID_CARD_CHECK_CHARS[sum % 11]
+        if (normalized[17] != expectedCheck) {
+            return ValidationResult.Error("身份证号校验位无效，请核对输入")
+        }
+        return ValidationResult.Valid
+    }
+
+    fun maskIdCard(raw: String): String {
+        val normalized = normalizeIdCard(raw)
+        if (normalized.isEmpty()) return "未填写"
+        return if (normalized.length >= 10) {
+            "${normalized.take(6)}********${normalized.takeLast(4)}"
+        } else {
+            "*".repeat(normalized.length)
+        }
     }
 
     fun validateNonNegativeMoney(raw: String, fieldLabel: String): ValidationResult {
@@ -130,10 +168,12 @@ object InputValidator {
         monthlyRentCents: Long,
         depositCents: Long,
         initialWaterHundredths: Long,
-        initialElectricityHundredths: Long
+        initialElectricityHundredths: Long,
+        tenantIdCard: String = ""
     ): ValidationResult {
         validateRequiredName(tenantName, "租客姓名").let { if (!it.isValid) return it }
         validatePhone(tenantPhone).let { if (!it.isValid) return it }
+        validateOptionalIdCard(tenantIdCard).let { if (!it.isValid) return it }
         validateDateOrder(startDate, endDate, "起租日期", "到期日期").let { if (!it.isValid) return it }
         if (paymentCycleMonths < 1 || paymentCycleMonths > 120) {
             return ValidationResult.Error("付款周期必须在1到120个月之间")

@@ -317,4 +317,47 @@ class AptLedgerE2EComposeTest {
             reopenedDb.close()
         }
     }
+
+    @Test
+    fun bug12_deleteRoomA_thenOpenRoomB_staysOnRoomBDetailScreen() {
+        // Create Building + Room 101 and Room 102
+        composeRule.onNodeWithTag("nav_tab_properties").performClick()
+        composeRule.onNodeWithTag("btn_add_room").performClick()
+        waitUntilTagAppears("input_building_name")
+        composeRule.onNodeWithTag("input_building_name").performScrollTo().performTextReplacement("导航测试栋")
+        composeRule.onNodeWithTag("btn_confirm_building").performClick()
+        waitUntilTagDisappears("btn_confirm_building")
+
+        // Add Room 101
+        composeRule.onNodeWithTag("btn_add_room").performClick()
+        waitUntilTagAppears("input_room_number")
+        composeRule.onNodeWithTag("input_room_number").performScrollTo().performTextReplacement("101")
+        composeRule.onNodeWithTag("btn_confirm_room").performClick()
+        waitUntilTagDisappears("btn_confirm_room")
+
+        // Add Room 102
+        composeRule.onNodeWithTag("btn_add_room").performClick()
+        waitUntilTagAppears("input_room_number")
+        composeRule.onNodeWithTag("input_room_number").performScrollTo().performTextReplacement("102")
+        composeRule.onNodeWithTag("btn_confirm_room").performClick()
+        waitUntilTagDisappears("btn_confirm_room")
+
+        waitUntilTextAppears("导航测试栋 · 101")
+        waitUntilTextAppears("导航测试栋 · 102")
+
+        // Open Room 101 -> delete Room 101 -> automatically navigates back to properties list
+        composeRule.onNodeWithText("导航测试栋 · 101", substring = true).performClick()
+        waitUntilTagAppears("screen_room_detail")
+        composeRule.onNodeWithTag("btn_delete_room").performClick()
+        waitUntilTextAppears("确认删除")
+        composeRule.onNodeWithText("确认删除").performClick()
+        waitUntilTagAppears("screen_properties")
+
+        // Now open Room 102 -> MUST remain on Room 102 detail screen (not bounced back)
+        composeRule.onNodeWithText("导航测试栋 · 102", substring = true).performClick()
+        waitUntilTagAppears("screen_room_detail")
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("screen_room_detail").assertIsDisplayed()
+        composeRule.onNodeWithText("102", substring = true).assertIsDisplayed()
+    }
 }

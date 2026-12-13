@@ -1,7 +1,7 @@
 # Apartment Accounting & Property Management APK — Technical Specification (`SPEC.md`)
 
 **Project Name**: 公寓记账 (`com.aptledger.app`)  
-**Workspace Root**: `/Users/mikan/Desktop/geminiDemos` (Note: leave existing empty `neProject/` directory untouched)  
+**Workspace Root**: `<project-root>`  
 **Target Platform**: Android (`minSdk = 26`, `targetSdk = 35`, `compileSdk = 35`)  
 **Source of Truth**: `ORIGINAL_REQUEST.md` (Requirements `R1`–`R4` and all Acceptance Criteria)
 
@@ -30,7 +30,7 @@
    - Local backup & restore (`.json` / `.aptbak.json`) with **SHA-256 checksum integrity verification** verified before modifying the live DB, executed atomically inside a single Room transaction.
    - Parameterized SQL only (Room `@Query` bind parameters / `@Insert`/`@Update`/`@Delete`), strict input validation, CSV formula-injection neutralization, `android:allowBackup="false"`, and zero hardcoded secrets.
 4. **R4 — 可安装 APK 交付**:
-   - Build clean directly installable Android APK (`app/build/outputs/apk/debug/app-debug.apk`) inside `/Users/mikan/Desktop/geminiDemos` (and optionally a locally signed release APK if a signing config is provided; never claim an unsigned `app-release-unsigned.apk` is installable).
+   - Build clean directly installable Android APK (`app/build/outputs/apk/debug/app-debug.apk`) inside `<project-root>` (and optionally a locally signed release APK if a signing config is provided; never claim an unsigned `app-release-unsigned.apk` is installable).
    - Verified via unit tests, Android Lint/security audit, and emulator installation + cold launch + full E2E UI & persistence verification without crashes or ANRs.
 
 ---
@@ -38,7 +38,7 @@
 ## 2. Environment, Build System & Toolchain Compatibility
 
 - **Host Observation**:
-  - Host OS: macOS `arm64`. Note that `/Users/mikan/Desktop/geminiDemos` may require `BypassSandbox: true` in shell commands.
+  - Host OS: macOS / Linux / Windows with Android SDK configured.
   - Default `java` on PATH is Oracle JDK 25 (`/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home`).
   - **CRITICAL JDK COMPATIBILITY RULE**: AGP `8.7.3` + Gradle `8.11.1` do NOT support running the Gradle daemon on JDK 25. Milestone 1 MUST use JDK 17 (preferring Amazon Corretto JDK 17 at `$HOME/Library/Java/JavaVirtualMachines/amazon-corretto-17.jdk/Contents/Home`, or another local JDK 17/21 installation if Homebrew SSL to `ghcr.io` fails) and configure `org.gradle.java.home` in `gradle.properties` so `./gradlew` runs deterministically without touching system-wide Java defaults.
 - **Android SDK Setup** (via `~/.local/bin/android sdk`):
@@ -48,7 +48,7 @@
     - `platform-tools`
     - `emulator`
     - `system-images/android-35/google_apis/arm64-v8a` (for Apple Silicon AVD verification)
-  - Write `local.properties` (gitignored, not committed if git exists) with `sdk.dir=/Users/mikan/Library/Android/sdk` (or exact `android info` SDK path).
+  - Write `local.properties` (gitignored, never committed) with `sdk.dir=<ANDROID_SDK_PATH>`.
 - **Build & KSP Configuration (`app/build.gradle.kts`, `app/proguard-rules.pro`)**:
   - Configure `ksp { arg("room.schemaLocation", "$projectDir/schemas") }` in `app/build.gradle.kts` (required since `AppDatabase` sets `exportSchema = true`).
   - Configure `buildTypes.release { isMinifyEnabled = false }` (or keep `app/proguard-rules.pro` populated with Room `@Entity`/`@Dao` and `kotlinx.serialization` `@Serializable` keep rules so R8 never strips reflection/serialization metadata if minification is enabled).
@@ -68,7 +68,7 @@
 
 ## 3. Package & Module Architecture
 
-Single Android Gradle module `:app` under `/Users/mikan/Desktop/geminiDemos/app` with strict internal package boundaries:
+Single Android Gradle module `:app` under `app/` with strict internal package boundaries:
 
 ```text
 com.aptledger.app/
@@ -485,7 +485,7 @@ Executed inside Room `@Transaction` (allowed on any `UNPAID` or `PARTIAL` bill r
 
 | Milestone | Scope & Deliverables | Owned Files / Directories (Disjoint) | Dependencies |
 | :--- | :--- | :--- | :--- |
-| **M1: Bootstrap, SDK & Data/Domain Foundation** | Install/verify JDK 17 (Corretto 17) & Android SDK 35; create Gradle project at `/Users/mikan/Desktop/geminiDemos`; `AndroidManifest.xml` + `file_paths.xml`; Room entities, DAOs, AppDatabase (`room.schemaLocation`), TypeConverters (`.name` String), core domain models/utils/validators, initial `AppContainer` (DB/DAOs/Validators). | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradle/wrapper/**`, `app/build.gradle.kts`, `app/proguard-rules.pro`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/**` (including `res/xml/file_paths.xml`), `app/src/main/java/com/aptledger/app/AptLedgerApp.kt`, `di/AppContainer.kt` (initial setup), `data/db/**`, `domain/model/**`, `domain/util/**` | None |
+| **M1: Bootstrap, SDK & Data/Domain Foundation** | Install/verify JDK 17 (Corretto 17) & Android SDK 35; create Gradle project; `AndroidManifest.xml` + `file_paths.xml`; Room entities, DAOs, AppDatabase (`room.schemaLocation`), TypeConverters (`.name` String), core domain models/utils/validators, initial `AppContainer` (DB/DAOs/Validators). | `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradle/wrapper/**`, `app/build.gradle.kts`, `app/proguard-rules.pro`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/**` (including `res/xml/file_paths.xml`), `app/src/main/java/com/aptledger/app/AptLedgerApp.kt`, `di/AppContainer.kt` (initial setup), `data/db/**`, `domain/model/**`, `domain/util/**` | None |
 | **M2: Core Business Engines, Repository & Unit Tests** | `ApartmentRepository` (including safe-delete checks & checkout settlement transaction), `RoomStatusResolver`, `DashboardCalculator`, `MeterBillingEngine`, `CheckoutSettlementEngine`, `ReportAggregator`; wire repo/services into `AppContainer.kt`; exhaustive unit tests covering all R1/R2 math & boundary cases. | `app/src/main/java/com/aptledger/app/data/repository/**`, `app/src/main/java/com/aptledger/app/domain/service/**`, `di/AppContainer.kt` (sequential update after M1), `app/src/test/java/com/aptledger/app/domain/**`, `app/src/test/java/com/aptledger/app/data/**` | M1 |
 | **M3: Export (CSV/XLSX), Backup/Restore & WeChat Share** | `CsvExporter`, `XlsxExporter`, `ExportCoordinator`, `BackupManager`, `ChecksumUtils`, `BillTextFormatter`, `BillImageGenerator`, `ShareHelper`; wire IO/share helpers into `AppContainer.kt`; unit tests for CSV injection/numeric preservation, valid XLSX zip/XML, SHA-256 tamper rejection, atomic rollback, bill text & bitmap rendering. | `app/src/main/java/com/aptledger/app/export/**`, `app/src/main/java/com/aptledger/app/backup/**`, `app/src/main/java/com/aptledger/app/share/**`, `di/AppContainer.kt` (sequential update after M2), `app/src/test/java/com/aptledger/app/io/**` | M1, M2 |
 | **M4: Compose UI Screens, Navigation & ViewModels** | Material 3 theme, edge-to-edge `MainActivity.kt`, 4-tab navigation, all screens & ViewModels (`Dashboard`, `Properties`/`RoomDetail`/`CheckIn`/`Checkout`, `Billing`/`BatchMeter`/`Payment`/`Share`, `Expenses`/`Reports`, `SettingsBackup`). | `app/src/main/java/com/aptledger/app/MainActivity.kt`, `app/src/main/java/com/aptledger/app/ui/**` | M1, M2, M3 |
@@ -495,7 +495,7 @@ Executed inside Room `@Transaction` (allowed on any `UNPAID` or `PARTIAL` bill r
 
 ## 11. Canonical Verification & Gate Commands
 
-All commands run from `/Users/mikan/Desktop/geminiDemos` (with `JAVA_HOME` set to JDK 17/21 and Android SDK configured):
+All commands run from the project root (with `JAVA_HOME` set to JDK 17/21 and Android SDK configured):
 
 1. **Compile & Unit Tests (M1–M4 gate)**:
    ```bash

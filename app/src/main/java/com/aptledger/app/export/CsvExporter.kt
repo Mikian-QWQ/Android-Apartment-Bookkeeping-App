@@ -22,6 +22,7 @@ class CsvExporter {
                             when (cell) {
                                 is ExportCell.Text -> sanitizeTextCell(cell.value)
                                 is ExportCell.Number -> formatNumericCell(cell.value)
+                                is ExportCell.SpreadsheetText -> formatSpreadsheetTextCell(cell.value)
                             }
                         }
                     )
@@ -49,6 +50,20 @@ class CsvExporter {
         return quoteRfc4180IfNeeded(neutralized)
     }
 
+    fun formatSpreadsheetTextCell(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return ""
+        // Only wrap strictly validated long ID-number tokens (digits + optional trailing X)
+        // as an RFC-4180 quoted Excel/WPS string literal (="...") so spreadsheet software
+        // never converts 18-digit numeric IDs to scientific notation or truncates the last 3 digits.
+        // Any other string falls back to formula-injection neutralization.
+        return if (SAFE_LONG_ID_REGEX.matches(trimmed)) {
+            quoteRfc4180IfNeeded("=\"$trimmed\"")
+        } else {
+            sanitizeTextCell(raw)
+        }
+    }
+
     fun formatNumericCell(rawNumber: String): String {
         val trimmed = rawNumber.trim()
         require(PLAIN_NUMBER_REGEX.matches(trimmed)) {
@@ -70,5 +85,6 @@ class CsvExporter {
         const val UTF8_BOM: Char = '\uFEFF'
         private val FORMULA_TRIGGER_CHARS = charArrayOf('=', '+', '-', '@', '\t', '\r')
         private val PLAIN_NUMBER_REGEX = Regex("^-?\\d+(\\.\\d+)?$")
+        private val SAFE_LONG_ID_REGEX = Regex("^[0-9]{12,}[0-9Xx]?$")
     }
 }

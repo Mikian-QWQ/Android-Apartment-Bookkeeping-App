@@ -70,6 +70,12 @@ interface MeterReadingDao {
     @Update
     suspend fun update(reading: MeterReadingEntity)
 
+    @Query("DELETE FROM meter_readings WHERE leaseId = :leaseId")
+    suspend fun deleteByLeaseId(leaseId: Long): Int
+
+    @Query("DELETE FROM meter_readings WHERE roomId = :roomId")
+    suspend fun deleteByRoomId(roomId: Long): Int
+
     @Query("DELETE FROM meter_readings")
     suspend fun deleteAll()
 }
